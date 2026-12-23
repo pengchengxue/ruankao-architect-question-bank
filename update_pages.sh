@@ -6,6 +6,8 @@ python3 build_question_bank.py
 python3 render_question_bank.py
 cp "软考架构师刷题题库.html" docs/index.html
 cp "软考架构师备考资料.html" docs/notes.html
+cp "软考架构师刷题题库.html" index.html
+cp "软考架构师备考资料.html" notes.html
 git add docs .github
 git commit -m "chore: 同步题库 HTML 并触发 Pages 部署" || { echo "无变更，跳过提交"; exit 0; }
 git push origin main
