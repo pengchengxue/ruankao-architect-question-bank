@@ -52,7 +52,7 @@ button{cursor:pointer}
 .search-wrap input{width:100%;height:34px;border:1px solid var(--border);background:var(--surface-2);border-radius:8px;padding:0 12px 0 30px;outline:none;font-size:13px}
 .search-wrap input:focus{border-color:var(--accent);background:var(--surface)}
 .search-wrap span{position:absolute;left:10px;top:7px;color:var(--muted);font-size:13px}
-.icon-btn{height:34px;min-width:34px;padding:0 10px;border:1px solid var(--border);background:var(--surface);border-radius:8px;font-size:13px;color:var(--text-soft);white-space:nowrap}
+.icon-btn{height:34px;min-width:34px;padding:0 10px;border:1px solid var(--border);background:var(--surface);border-radius:8px;font-size:13px;color:var(--text-soft);white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .icon-btn:hover{background:var(--surface-2);border-color:var(--accent);color:var(--accent-text)}
 .btn{border:0;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:600;background:var(--accent);color:#fff;transition:opacity .15s}
 .btn:hover{opacity:.88}
@@ -238,13 +238,96 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
 #lightbox img{max-width:94vw;max-height:86vh;object-fit:contain;border-radius:6px;background:#fff}
 #lightboxCap{color:#fff;font-size:13px;margin-top:10px}
 #printArea{display:none}
+/* ---------- mobile ---------- */
+.m-only{display:none!important}
+.brand-title .bt-short{display:none}
+.f-toggle{display:none}
 @media(max-width:960px){
-  .wrap{display:block;padding:14px}
-  .filters{width:auto;position:static;max-height:none;margin-bottom:14px}
-  .brand-title,.search-wrap{display:none}
-  .card{padding:16px}
-  .rank-row{grid-template-columns:26px 1fr 70px}
-  .rank-row>*:last-child{display:none}
+  html{-webkit-text-size-adjust:100%}
+  .m-only{display:inline-flex!important}
+  /* 顶栏两行：第一行品牌+操作，第二行可横滑标签（点搜索时切换为搜索框） */
+  .topbar{height:auto;flex-wrap:wrap;gap:8px;padding:8px 12px}
+  .brand{flex:1;min-width:0;gap:7px}
+  .brand-title{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+  .brand-title .bt-full{display:none}
+  .brand-title .bt-short{display:inline}
+  .icon-btn{height:34px;padding:0 8px}
+  #mSearchBtn.active{background:var(--accent-soft);color:var(--accent-text);border-color:var(--accent)}
+  a.icon-btn .btn-label{display:none}
+  .search-wrap{display:none;order:5;flex:0 0 100%;max-width:none;margin-left:0}
+  body.m-search-open .search-wrap{display:block}
+  body.m-search-open .tabs{display:none}
+  .search-wrap input{height:36px;font-size:16px;padding-left:32px}
+  .search-wrap span{top:8px}
+  .tabs{order:9;flex:0 0 100%;width:100%;margin-left:0;flex-wrap:nowrap;overflow-x:auto;gap:4px;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;padding:6px 11px;min-height:32px;font-size:13px}
+  .wrap{display:block;padding:12px 12px 80px}
+  /* 手机端筛选器折叠为可展开面板，避免首屏被筛选条件占满 */
+  .filters{width:auto;position:static;max-height:none;margin-bottom:12px;padding:10px 14px}
+  .f-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;padding:2px 0;font-size:13px;font-weight:700;color:var(--text-soft)}
+  .f-toggle-meta{display:inline-flex;align-items:center;gap:6px;font-weight:400;font-size:12px;color:var(--muted)}
+  .f-toggle .fa-caret{display:inline-block;transition:transform .15s}
+  .filters.open .f-toggle .fa-caret{transform:rotate(180deg)}
+  .f-body{display:none;margin-top:10px;border-top:1px solid var(--border);padding-top:10px}
+  .filters.open .f-body{display:block}
+  .fgroup{margin-bottom:12px;padding-bottom:10px}
+  .fopt{padding:6px 0;font-size:13px}
+  .fopt input{width:18px;height:18px;margin:0}
+  .filters select{font-size:16px;padding:7px 8px}
+  /* 卡片与标题 */
+  .card{padding:14px;border-radius:10px;margin-bottom:12px}
+  .card h2{display:block;font-size:1.08em;line-height:1.5;margin-bottom:12px}
+  .card h2 .muted{display:inline-block;font-weight:400;margin-top:2px}
+  .card h3{margin:14px 0 8px}
+  .stats{gap:8px}
+  .stat{padding:10px 12px;border-radius:9px}
+  .stat .num{font-size:21px}
+  .exam-bar{padding:12px 14px;gap:6px 10px}
+  .exam-bar .eb-ico{font-size:22px}
+  .exam-bar .eb-main{min-width:0;flex:1 1 180px}
+  .eb-line{font-size:13px}
+  .eb-cd{min-width:0;text-align:left}
+  .eb-num{font-size:26px;display:inline-block;margin-right:4px}
+  .eb-clock{margin-top:2px}
+  .subj-grid{grid-template-columns:1fr}
+  .rank-row{grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;font-size:13px}
+  .chart-row{grid-template-columns:minmax(0,1.15fr) minmax(50px,.85fr) auto;gap:8px}
+  .map-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .builder-grid{grid-template-columns:1fr;gap:12px}
+  .saved-paper{flex-wrap:wrap}
+  .topic-card{padding:10px 12px}
+  .guide-block .gbody{padding:10px 12px}
+  /* 题目与作答 */
+  .q-head{gap:4px}
+  .q-stem{font-size:1em;line-height:1.7}
+  .opt{padding:10px 11px;font-size:14px;gap:8px}
+  .q-actions{gap:6px}
+  .q-nav{gap:6px;flex-wrap:wrap}
+  .q-nav .btn{padding:8px 12px}
+  .result,.analysis{padding:10px 11px}
+  .jump{width:34px;height:32px;font-size:12px}
+  .fc-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .card img,.mat-body img,.q-stem img,.analysis img{max-width:100%;height:auto}
+  .main svg{max-width:100%;height:auto}
+  /* 表单与速记/导图 */
+  .opts-line{gap:6px}
+  .opts-line label{max-width:100%}
+  .opts-line input{flex:1;min-width:0;width:auto!important;max-width:100%;font-size:16px}
+  .opts-line select{min-width:0;max-width:100%;font-size:16px}
+  textarea{font-size:16px}
+  .ed-field textarea{min-height:80px}
+  .mat-card{padding:12px}
+  .mat-card h4{font-size:14px}
+  .mat-card>div:first-child{flex-wrap:wrap}
+  .dg{padding:10px}
+  .dg-flow .dg-box,.dg-parts .dg-box{min-width:90px}
+  .tk-legend{font-size:11px;gap:6px}
+}
+@media(max-width:380px){
+  .brand-title{font-size:13px}
+  .icon-btn{padding:0 6px}
+  .stat .num{font-size:19px}
 }
 @media print{
   body{background:#fff}
@@ -258,10 +341,11 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
 </head>
 <body>
 <header class="topbar">
-  <div class="brand" onclick="nav('home')"><div class="brand-icon">题</div><div class="brand-title">软考架构师 · 刷题题库</div></div>
+  <div class="brand" onclick="nav('home')"><div class="brand-icon">题</div><div class="brand-title"><span class="bt-full">软考架构师 · 刷题题库</span><span class="bt-short">软考刷题</span></div></div>
   <nav class="tabs" id="tabs"></nav>
+  <button class="icon-btn m-only" id="mSearchBtn" title="搜索" onclick="toggleSearch()">🔍</button>
   <div class="search-wrap"><span>🔍</span><input id="globalSearch" placeholder="搜索题干、解析、知识点…"></div>
-  <a class="icon-btn" href="软考架构师备考资料.html" title="打开配套知识点阅读站">📖 资料</a>
+  <a class="icon-btn" href="notes.html" title="打开配套知识点阅读站">📖<span class="btn-label"> 资料</span></a>
   <button class="icon-btn" id="fontBtn" title="字号">A+</button>
   <button class="icon-btn" id="themeBtn" title="主题">🌙</button>
 </header>
@@ -295,10 +379,22 @@ let view='home', queue=[], qi=0, mode='browse', customTitle='', draft={}, reveal
 let redoIds=new Set();
 let F={types:[],sources:[],topics:[],subTopics:[],chapters:[],years:[],onlyWrong:false,onlyFav:false,onlyUndone:false,onlyAnalysis:false};
 
-function nav(v){ view=v; render(); window.scrollTo({top:0}); }
+function nav(v){
+  view=v;
+  document.body.classList.remove('m-search-open');
+  const msb=$('#mSearchBtn'); if(msb) msb.classList.remove('active');
+  render(); window.scrollTo({top:0});
+}
+function toggleSearch(){
+  const on=document.body.classList.toggle('m-search-open');
+  const btn=$('#mSearchBtn'); if(btn) btn.classList.toggle('active',on);
+  if(on) setTimeout(()=>{ const i=$('#globalSearch'); if(i){ i.focus(); } },30);
+}
 function render(){
   const tabs=[['home','📊 概览'],['practice','✍️ 刷题'],['builder','🎯 自由组卷'],['guide','🎓 应试辅导'],['exam','⏱ 模拟考'],['wrong','❌ 错题本'],['fav','⭐ 收藏'],['materials','📚 速记与导图'],['report','📈 学习报告']];
   $('#tabs').innerHTML=tabs.map(([k,l])=>'<button class="tab '+(view===k?'active':'')+'" onclick="nav(\''+k+'\')">'+l+'</button>').join('');
+  const tEl=$('#tabs'), aEl=tEl.querySelector('.tab.active');
+  if(aEl){ const max=tEl.scrollWidth-tEl.clientWidth; if(max>0){ const x=aEl.offsetLeft-tEl.offsetLeft; tEl.scrollLeft=Math.max(0,Math.min(max,x-(tEl.clientWidth-aEl.offsetWidth)/2)); } }
   $('#filters').style.display=(view==='practice'||view==='wrong'||view==='fav')?'block':'none';
   if(view==='practice'||view==='wrong'||view==='fav') renderFilters();
   if(view==='home') renderHome();
@@ -489,6 +585,7 @@ function renderFilters(){
     chk('onlyFav','仅收藏',myStats().fav)+
     chk('onlyUndone','仅未做过',QS.length-myStats().done)+
     chk('onlyAnalysis','仅含解析',BANK.stats.withAnalysis)+'</div>';
+  h='<button type="button" class="f-toggle" onclick="this.parentNode.classList.toggle(\'open\')"><span>🔎 筛选条件</span><span class="f-toggle-meta"><span id="factive"></span><span class="fa-caret">▾</span></span></button><div class="f-body">'+h+'</div>';
   $('#filters').innerHTML=h;
   $('#filters').onchange=e=>{
     const t=e.target, k=t.dataset.f;
@@ -523,6 +620,10 @@ function applyFilter(){
   if(window._resuming||window._lockFilter) return;
   const list=filtered();
   if($('#fcount')) $('#fcount').textContent='当前命中 '+list.length+' 题';
+  if($('#factive')){
+    const n=['types','sources','topics','subTopics','chapters','years'].reduce((a,k)=>a+F[k].length,0)+['onlyWrong','onlyFav','onlyUndone','onlyAnalysis'].filter(k=>F[k]).length;
+    $('#factive').textContent=n?('已选 '+n+' 项'):'';
+  }
   const sig=filterSig();
   if(view==='practice' && sig!==F_SIG){
     F_SIG=sig; queue=list.map(q=>q.id); qi=0; draft={}; redoIds=new Set(); mode='browse'; customTitle='筛选练习';
