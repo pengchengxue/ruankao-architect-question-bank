@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """把 软考题库数据.json 打包成单文件离线刷题网站。"""
+import base64
+import hashlib
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "软考题库数据.json"
 OUT = ROOT / "软考架构师刷题题库.html"
+WEB_DIR = ROOT / "docs"
 
 HTML = r"""<!DOCTYPE html>
 <html lang="zh-CN" data-theme="light">
@@ -248,6 +252,16 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
 #lightbox img{max-width:94vw;max-height:86vh;object-fit:contain;border-radius:6px;background:#fff}
 #lightboxCap{color:#fff;font-size:13px;margin-top:10px}
 #printArea{display:none}
+/* 网页版首屏加载遮罩（单文件离线版不会用到） */
+#mLoad{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:24px}
+.mload-box{width:min(340px,100%);text-align:center}
+.mload-icon{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;display:grid;place-items:center;font-weight:700;font-size:22px;margin:0 auto 14px}
+.mload-title{font-size:16px;font-weight:700;margin-bottom:14px}
+.mload-msg{font-size:13px;color:var(--text-soft);min-height:20px;margin-bottom:10px;line-height:1.6}
+.mload-bar{height:6px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-bottom:12px}
+.mload-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#7c3aed);transition:width .2s}
+.mload-tip{font-size:12px;color:var(--muted);line-height:1.6}
+.mload-retry{display:none;margin-top:14px}
 /* ---------- mobile ---------- */
 .m-only{display:none!important}
 .brand-title .bt-short{display:none}
@@ -366,8 +380,8 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
 <div id="lightbox" onclick="closeLightbox()"><img id="lightboxImg" alt="思维导图"><div id="lightboxCap"></div></div>
 <div id="printArea"></div>
 <script type="application/json" id="bank-data">__DATA__</script>
-<script>
-const BANK = JSON.parse(document.getElementById('bank-data').textContent);
+<script id="app-js">
+const BANK = (typeof window.__BANK_DATA!=='undefined') ? window.__BANK_DATA : JSON.parse(document.getElementById('bank-data').textContent);
 const QS = BANK.questions.filter(q=>!q.answerPending);   // 可判分题库（排除答案待核的争议回忆题）
 const PENDING_QS = BANK.questions.filter(q=>q.answerPending);
 const QM = Object.fromEntries(QS.map(q=>[q.id,q]));
@@ -1294,7 +1308,32 @@ function hlTerms(html){
 }
 
 /* ---------- materials: 速记卡 / 思维导图 / 课程知识地图 ---------- */
+/* 网页版把速记/导图拆成按需加载的 assets/materials.json；单文件离线版数据内嵌，直接命中缓存 */
+function loadMaterials(cb){
+  if(BANK.materials){ if(cb) cb(); else if(view==='materials') renderMaterials(); return; }
+  if(window.__matLoading){ if(cb) (window.__matQueue=window.__matQueue||[]).push(cb); return; }
+  window.__matLoading=true; window.__matQueue=cb?[cb]:[];
+  window.__matLoadingErr='';
+  fetch(window.__MAT_URL||'assets/materials.json').then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(m=>{
+    BANK.materials=m; window.__matLoading=false;
+    const q=window.__matQueue||[]; window.__matQueue=[];
+    if(q.length) q.forEach(f=>f&&f()); else if(view==='materials') renderMaterials();
+  }).catch(err=>{
+    window.__matLoading=false; window.__matQueue=[];
+    window.__matLoadingErr=String((err&&err.message)||err||'网络错误');
+    if(view==='materials') renderMaterials();
+  });
+}
 function renderMaterials(){
+  if(!BANK.materials){
+    if(window.__matLoadingErr){
+      $('#main').innerHTML='<div class="card empty">⚠️ 速记与导图加载失败（'+esc(window.__matLoadingErr)+'）<div style="margin-top:12px"><button class="btn" onclick="window.__matLoadingErr=\'\';renderMaterials()">重试</button></div></div>';
+    }else{
+      $('#main').innerHTML='<div class="card empty">⏳ 正在加载速记与导图…</div>';
+      loadMaterials();
+    }
+    return;
+  }
   const M=BANK.materials||{}, cards=M.flashcards||[], maps=M.mindmaps||[], outline=M.outline||[];
   ST.memorized=ST.memorized||{};
   const tab=window._matTab||'cards';
@@ -1327,7 +1366,7 @@ function renderMaterials(){
         '</div>';
     }).join('')+'</div>';
   } else if(tab==='maps'){
-    h+='<div class="map-grid">'+maps.map(m=>'<div class="map-item" onclick="openLightbox(\''+m.id+'\')"><img src="'+m.data+'" alt="'+esc(m.title)+'" loading="lazy"><div>'+esc(m.title)+'</div></div>').join('')+'</div>'+
+    h+='<div class="map-grid">'+maps.map(m=>'<div class="map-item" onclick="openLightbox(\''+m.id+'\')"><img src="'+(m.src||m.data)+'" alt="'+esc(m.title)+'" loading="lazy"><div>'+esc(m.title)+'</div></div>').join('')+'</div>'+
       '<div class="muted" style="margin-top:10px">点击任意思维导图可放大查看；图片已压缩并内置在本页面中，离线可用。</div>';
   } else {
     const kw=(window._mapKw||'').toLowerCase();
@@ -1352,7 +1391,7 @@ function renderMaterials(){
 }
 function openLightbox(id){
   const m=(BANK.materials.mindmaps||[]).find(x=>x.id===id); if(!m) return;
-  $('#lightboxImg').src=m.data; $('#lightboxCap').textContent=m.title; $('#lightbox').classList.add('open');
+  $('#lightboxImg').src=m.src||m.data; $('#lightboxCap').textContent=m.title; $('#lightbox').classList.add('open');
 }
 function closeLightbox(){ $('#lightbox').classList.remove('open'); }
 
@@ -1399,12 +1438,130 @@ updateExamCountdown(); setInterval(updateExamCountdown,1000);
 """
 
 
+WEB_LOADER = r"""
+<div id="mLoad" role="status" aria-live="polite">
+  <div class="mload-box">
+    <div class="mload-icon">题</div>
+    <div class="mload-title">软考架构师 · 刷题题库</div>
+    <div class="mload-msg" id="mLoadMsg">正在加载题库数据…</div>
+    <div class="mload-bar"><i id="mLoadBar"></i></div>
+    <div class="mload-tip" id="mLoadTip">网页版仅首屏加载题库（约 1 MB，走压缩传输），速记与思维导图按需加载；加载完成后浏览器会缓存。</div>
+    <button class="btn mload-retry" id="mLoadRetry" onclick="location.reload()">重新加载</button>
+  </div>
+</div>
+<script>
+(function(){
+  var VER='__VER__';
+  function el(id){ return document.getElementById(id); }
+  function msg(t){ var e=el('mLoadMsg'); if(e) e.textContent=t; }
+  function pct(p){ var b=el('mLoadBar'); if(b) b.style.width=Math.max(0,Math.min(100,p*100)).toFixed(1)+'%'; }
+  function showRetry(){ var r=el('mLoadRetry'); if(r) r.style.display='inline-block'; }
+  function onErr(e){
+    var m=String((e&&e.message)||e||'网络异常');
+    if(/timeout|abort/i.test(m)) msg('加载超时：当前网络访问 GitHub Pages 较慢，请切换 Wi-Fi / 移动网络后点击「重新加载」。');
+    else if(/Failed to fetch|NetworkError|Load failed/i.test(m)) msg('题库数据下载失败：当前网络可能无法访问页面资源，请检查网络后重试。');
+    else msg('题库加载失败：'+m);
+    showRetry();
+  }
+  function fetchText(url, timeoutMs){
+    return new Promise(function(resolve,reject){
+      var ctrl=('AbortController' in window)?new AbortController():null;
+      var done=false;
+      var timer=setTimeout(function(){ if(done) return; done=true; if(ctrl){ try{ctrl.abort();}catch(e){} } reject(new Error('timeout')); },timeoutMs||60000);
+      fetch(url, ctrl?{signal:ctrl.signal}:undefined).then(function(res){
+        if(!res.ok) throw new Error('HTTP '+res.status);
+        var total=+(res.headers.get('Content-Length')||0);
+        if(!res.body||!res.body.getReader){ return res.text(); }
+        var reader=res.body.getReader(), chunks=[], got=0;
+        function pump(){
+          return reader.read().then(function(r){
+            if(r.done){
+              var out=new Uint8Array(got), off=0;
+              for(var i=0;i<chunks.length;i++){ out.set(chunks[i],off); off+=chunks[i].length; }
+              return new TextDecoder('utf-8').decode(out);
+            }
+            chunks.push(r.value); got+=r.value.length;
+            if(total){ pct(got/total); msg('正在加载题库数据… '+(got/1024|0)+' KB'); }
+            else { pct(Math.min(.9,.1+got/1600000)); msg('正在加载题库数据… 已下载 '+(got/1024|0)+' KB'); }
+            return pump();
+          });
+        }
+        return pump();
+      }).then(function(text){ if(done) return; done=true; clearTimeout(timer); resolve(text); })
+        .catch(function(e){ if(done) return; done=true; clearTimeout(timer); reject(e); });
+    });
+  }
+  function start(text){
+    var data;
+    try{ data=JSON.parse(text); }catch(e){ msg('题库数据解析失败，请点击「重新加载」'); showRetry(); return; }
+    window.__BANK_DATA=data; window.__MAT_URL='assets/materials.json?v='+VER;
+    pct(1); msg('数据已就绪，正在渲染页面…');
+    var s=document.createElement('script');
+    s.src='assets/app.js?v='+VER;
+    s.onload=function(){
+      var ov=el('mLoad'); if(ov&&ov.parentNode) ov.parentNode.removeChild(ov);
+      setTimeout(function(){ try{ if(typeof loadMaterials==='function') loadMaterials(null); }catch(e){} },1200);
+    };
+    s.onerror=function(){ msg('页面脚本加载失败，请检查网络后点击「重新加载」'); showRetry(); };
+    document.body.appendChild(s);
+  }
+  msg('正在加载题库数据…');
+  fetchText('assets/bank.json?v='+VER, 60000).then(start).catch(onErr);
+})();
+</script>
+"""
+
+
+def build_web(data, app_js):
+    """生成 GitHub Pages 用的拆包版本：HTML 壳秒开，题库 JSON/脚本/导图按需加载。"""
+    assets = WEB_DIR / "assets"
+    maps_dir = assets / "maps"
+    maps_dir.mkdir(parents=True, exist_ok=True)
+    core = {k: v for k, v in data.items() if k != "materials"}
+    mat = json.loads(json.dumps(data.get("materials", {})))
+    used = set()
+    for m in mat.get("mindmaps", []):
+        d = m.pop("data", "")
+        if isinstance(d, str) and d.startswith("data:image/") and "," in d:
+            head, b64 = d.split(",", 1)
+            ext = "png" if "png" in head else ("webp" if "webp" in head else "jpg")
+            fn = re.sub(r"[^A-Za-z0-9_-]", "_", str(m.get("id", "map"))) + "." + ext
+            (maps_dir / fn).write_bytes(base64.b64decode(b64))
+            m["src"] = "assets/maps/" + fn
+            used.add(fn)
+    for f in maps_dir.iterdir():
+        if f.is_file() and f.name not in used:
+            f.unlink()
+    core_s = json.dumps(core, ensure_ascii=False, separators=(",", ":"))
+    mat_s = json.dumps(mat, ensure_ascii=False, separators=(",", ":"))
+    ver = hashlib.sha1((core_s + mat_s + app_js).encode("utf-8")).hexdigest()[:8]
+    for m in mat.get("mindmaps", []):
+        if "src" in m:
+            m["src"] = m["src"] + "?v=" + ver
+    mat_s = json.dumps(mat, ensure_ascii=False, separators=(",", ":"))
+    (assets / "app.js").write_text(app_js, encoding="utf-8")
+    (assets / "bank.json").write_text(core_s, encoding="utf-8")
+    (assets / "materials.json").write_text(mat_s, encoding="utf-8")
+    m = re.search(r'<script id="app-js">(.*?)</script>', HTML, re.S)
+    shell = HTML.replace("__DATA__", "").replace(m.group(0), WEB_LOADER.replace("__VER__", ver))
+    WEB_DIR.mkdir(parents=True, exist_ok=True)
+    (WEB_DIR / "index.html").write_text(shell, encoding="utf-8")
+    (WEB_DIR / ".nojekyll").write_text("", encoding="utf-8")
+    return ver, len(core_s), len(mat_s)
+
+
 def main():
     data = json.loads(DATA.read_text(encoding="utf-8"))
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     payload = payload.replace("</", "<\\/").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
     OUT.write_text(HTML.replace("__DATA__", payload), encoding="utf-8")
     print(f"OK: {OUT} ({OUT.stat().st_size:,} bytes, {len(data['questions'])} questions)")
+    m = re.search(r'<script id="app-js">(.*?)</script>', HTML, re.S)
+    app_js = m.group(1)
+    ver, core_len, mat_len = build_web(data, app_js)
+    shell_size = (WEB_DIR / "index.html").stat().st_size
+    n_maps = len(list((WEB_DIR / "assets" / "maps").iterdir()))
+    print(f"OK WEB: {WEB_DIR/'index.html'} ({shell_size:,} bytes, ver {ver}); app.js {(WEB_DIR/'assets'/'app.js').stat().st_size:,} bytes; bank.json {core_len:,} bytes; materials.json {mat_len:,} bytes; maps {n_maps} files")
 
 
 if __name__ == "__main__":
