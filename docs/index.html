@@ -379,6 +379,8 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
 </div>
 <script>
 (function(){
+  /* 仓库根目录 index.html 是网页版壳；本地 file:// 直接打开时自动跳到单文件离线版 */
+  if(location.protocol==='file:'){ location.replace('软考架构师刷题题库.html'); return; }
   var VER='0a790802';
   function el(id){ return document.getElementById(id); }
   function msg(t){ var e=el('mLoadMsg'); if(e) e.textContent=t; }

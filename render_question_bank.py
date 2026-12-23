@@ -1451,6 +1451,8 @@ WEB_LOADER = r"""
 </div>
 <script>
 (function(){
+  /* 仓库根目录 index.html 是网页版壳；本地 file:// 直接打开时自动跳到单文件离线版 */
+  if(location.protocol==='file:'){ location.replace('软考架构师刷题题库.html'); return; }
   var VER='__VER__';
   function el(id){ return document.getElementById(id); }
   function msg(t){ var e=el('mLoadMsg'); if(e) e.textContent=t; }
@@ -1513,8 +1515,10 @@ WEB_LOADER = r"""
 
 
 def build_web(data, app_js):
-    """生成 GitHub Pages 用的拆包版本：HTML 壳秒开，题库 JSON/脚本/导图按需加载。"""
-    assets = WEB_DIR / "assets"
+    """生成拆包网页版：HTML 壳秒开，题库 JSON/脚本/导图按需加载。
+    同时写入仓库根目录（兼容 Pages 分支部署）和 docs/（兼容 Actions 部署），两边内容一致。"""
+    import shutil
+    assets = ROOT / "assets"
     maps_dir = assets / "maps"
     maps_dir.mkdir(parents=True, exist_ok=True)
     core = {k: v for k, v in data.items() if k != "materials"}
@@ -1544,9 +1548,16 @@ def build_web(data, app_js):
     (assets / "materials.json").write_text(mat_s, encoding="utf-8")
     m = re.search(r'<script id="app-js">(.*?)</script>', HTML, re.S)
     shell = HTML.replace("__DATA__", "").replace(m.group(0), WEB_LOADER.replace("__VER__", ver))
+    (ROOT / "index.html").write_text(shell, encoding="utf-8")
     WEB_DIR.mkdir(parents=True, exist_ok=True)
     (WEB_DIR / "index.html").write_text(shell, encoding="utf-8")
     (WEB_DIR / ".nojekyll").write_text("", encoding="utf-8")
+    # docs/ 同步一份 assets，供 Actions 工作流部署
+    docs_assets = WEB_DIR / "assets"
+    if docs_assets.resolve() != assets.resolve():
+        if docs_assets.exists():
+            shutil.rmtree(docs_assets)
+        shutil.copytree(assets, docs_assets)
     return ver, len(core_s), len(mat_s)
 
 
@@ -1559,9 +1570,9 @@ def main():
     m = re.search(r'<script id="app-js">(.*?)</script>', HTML, re.S)
     app_js = m.group(1)
     ver, core_len, mat_len = build_web(data, app_js)
-    shell_size = (WEB_DIR / "index.html").stat().st_size
-    n_maps = len(list((WEB_DIR / "assets" / "maps").iterdir()))
-    print(f"OK WEB: {WEB_DIR/'index.html'} ({shell_size:,} bytes, ver {ver}); app.js {(WEB_DIR/'assets'/'app.js').stat().st_size:,} bytes; bank.json {core_len:,} bytes; materials.json {mat_len:,} bytes; maps {n_maps} files")
+    shell_size = (ROOT / "index.html").stat().st_size
+    n_maps = len(list((ROOT / "assets" / "maps").iterdir()))
+    print(f"OK WEB: index.html {shell_size:,} bytes (ver {ver}); app.js {(ROOT/'assets'/'app.js').stat().st_size:,} bytes; bank.json {core_len:,} bytes; materials.json {mat_len:,} bytes; maps {n_maps} files")
 
 
 if __name__ == "__main__":
