@@ -1,0 +1,2111 @@
+{
+ "designPatterns": [
+  {
+   "id": "DP-001",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-001",
+   "stem": "按设计模式的目的划分，GoF 的 23 种设计模式可分为（ ）。",
+   "options": {
+    "A": "创建型、结构型、行为型",
+    "B": "类模式、对象模式、接口模式",
+    "C": "编译型、运行型、部署型",
+    "D": "单体型、分布式型、微服务型"
+   },
+   "answer": "A",
+   "analysis": "按目的分：创建型（对象如何创建）、结构型（类/对象如何组合成更大结构）、行为型（对象职责分配与通信）；按范围分：类模式与对象模式。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "分类归属",
+   "kpIds": []
+  },
+  {
+   "id": "DP-002",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-002",
+   "stem": "按目的划分，下列全部属于创建型设计模式的一组是（ ）。",
+   "options": {
+    "A": "Singleton、Prototype、Builder、Factory Method、Abstract Factory",
+    "B": "Adapter、Bridge、Decorator、Proxy、Facade",
+    "C": "Observer、Strategy、Command、Visitor、Iterator",
+    "D": "Singleton、Adapter、Observer、Composite"
+   },
+   "answer": "A",
+   "analysis": "创建型 5 种：Factory Method、Abstract Factory、Builder、Prototype、Singleton。B 为结构型，C 为行为型。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "分类归属",
+   "kpIds": []
+  },
+  {
+   "id": "DP-003",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-003",
+   "stem": "下列设计模式中，属于结构型模式的是（ ）。",
+   "options": {
+    "A": "Strategy",
+    "B": "Bridge",
+    "C": "Observer",
+    "D": "Command"
+   },
+   "answer": "B",
+   "analysis": "结构型 7 种：Adapter、Bridge、Composite、Decorator、Facade、Flyweight、Proxy。Strategy/Observer/Command 均为行为型。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "分类归属",
+   "kpIds": []
+  },
+  {
+   "id": "DP-004",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-004",
+   "stem": "按设计模式范围（作用于类还是对象）划分，下列属于「类设计模式」的是（ ）。",
+   "options": {
+    "A": "Factory Method 和 Template Method",
+    "B": "Abstract Factory 和 Singleton",
+    "C": "Adapter（对象）和 Decorator",
+    "D": "Observer 和 Strategy"
+   },
+   "answer": "A",
+   "analysis": "类模式通过继承在编译期确定：Factory Method、Template Method、Interpreter、Adapter（类）；其余绝大多数为对象模式，通过对象组合在运行期装配。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "分类归属",
+   "kpIds": []
+  },
+  {
+   "id": "DP-005",
+   "type": "single",
+   "source": "希赛网公开真题整理·2024下第20题",
+   "verified": "外部公开真题整理（考生回忆版）",
+   "no": "DP-005",
+   "stem": "2024 年下半年真题考点：以下关于设计模式描述正确的是（ ）。",
+   "options": {
+    "A": "解释器模式和代理模式属于同一类型模式",
+    "B": "观察者模式属于结构型模式",
+    "C": "装饰器模式属于行为型模式",
+    "D": "原型模式属于创建型模式"
+   },
+   "answer": "D",
+   "analysis": "原型（Prototype）属创建型；解释器属行为型、代理属结构型；观察者属行为型；装饰器属结构型。故仅 D 正确。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML",
+    "软件工程与项目管理"
+   ],
+   "subTopic": "分类归属",
+   "kpIds": []
+  },
+  {
+   "id": "DP-006",
+   "type": "multi",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-006",
+   "stem": "下列设计模式中，属于行为型模式的有（ ）。",
+   "options": {
+    "A": "Chain of Responsibility（职责链）",
+    "B": "Memento（备忘录）",
+    "C": "Flyweight（享元）",
+    "D": "Mediator（中介者）"
+   },
+   "answer": "ABD",
+   "analysis": "行为型 11 种：Interpreter、Template Method、Chain of Responsibility、Command、Iterator、Mediator、Memento、Observer、State、Strategy、Visitor；Flyweight 属结构型。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "分类归属",
+   "kpIds": []
+  },
+  {
+   "id": "DP-007",
+   "type": "multi",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-007",
+   "stem": "下列既属于对象设计模式、又属于结构型模式的有（ ）。",
+   "options": {
+    "A": "Composite",
+    "B": "Facade",
+    "C": "Factory Method",
+    "D": "Proxy"
+   },
+   "answer": "ABD",
+   "analysis": "Composite/Facade/Proxy 均为对象结构型；Factory Method 属于创建型且是类模式。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "分类归属",
+   "kpIds": []
+  },
+  {
+   "id": "DP-008",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-008",
+   "stem": "关于「创建型模式」的作用，描述最准确的是（ ）。",
+   "options": {
+    "A": "对对象实例化过程抽象，封装对象如何创建与组合，使系统不依赖具体类",
+    "B": "仅用于把两个不兼容接口转换",
+    "C": "只用于运行时动态增加对象职责",
+    "D": "只用于定义对象间一对多依赖"
+   },
+   "answer": "A",
+   "analysis": "创建型模式把「new 什么类」的决策封装起来，降低客户端与具体产品类的耦合，便于扩展产品族。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "分类归属",
+   "kpIds": []
+  },
+  {
+   "id": "DP-009",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-009",
+   "stem": "「定义一个创建产品对象的接口，但由子类决定实例化哪一个类」描述的是（ ）模式。",
+   "options": {
+    "A": "Factory Method",
+    "B": "Abstract Factory",
+    "C": "Builder",
+    "D": "Prototype"
+   },
+   "answer": "A",
+   "analysis": "Factory Method（工厂方法）把对象创建延迟到子类；Abstract Factory 创建「产品族」，Builder 分步构造复杂对象，Prototype 通过克隆创建。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "定义与意图",
+   "kpIds": []
+  },
+  {
+   "id": "DP-010",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-010",
+   "stem": "「提供一个接口，用于创建一系列相关或相互依赖的对象，而无需指定它们具体的类」描述的是（ ）模式。",
+   "options": {
+    "A": "Factory Method",
+    "B": "Abstract Factory",
+    "C": "Singleton",
+    "D": "Adapter"
+   },
+   "answer": "B",
+   "analysis": "Abstract Factory（抽象工厂）强调「产品族/系列」；Factory Method 强调「单一产品、由子类决定」。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "定义与意图",
+   "kpIds": []
+  },
+  {
+   "id": "DP-011",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-011",
+   "stem": "「将类的抽象部分与它的实现部分分离，使它们都可以独立变化」描述的是（ ）模式。",
+   "options": {
+    "A": "Bridge",
+    "B": "Adapter",
+    "C": "Proxy",
+    "D": "Decorator"
+   },
+   "answer": "A",
+   "analysis": "Bridge（桥接）用组合替代继承，分离抽象层次与实现层次（如跨平台图形：Shape 抽象 × Windows/Linux 实现）；Adapter 是事后兼容已有接口。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "定义与意图",
+   "kpIds": []
+  },
+  {
+   "id": "DP-012",
+   "type": "single",
+   "source": "希赛网公开真题整理·2018年",
+   "verified": "外部公开真题整理（考生回忆版）",
+   "no": "DP-012",
+   "stem": "「将一个请求封装为一个对象，从而可用不同请求对客户参数化、排队或记录日志、支持可撤销操作」描述的是（ ）模式。",
+   "options": {
+    "A": "Command",
+    "B": "Observer",
+    "C": "State",
+    "D": "Strategy"
+   },
+   "answer": "A",
+   "analysis": "Command（命令）把请求对象化，天然支持队列、日志、撤销/重做、事务回滚。2018 年真题原句考点。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "定义与意图",
+   "kpIds": []
+  },
+  {
+   "id": "DP-013",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-013",
+   "stem": "「定义对象间的一种一对多依赖关系，当一个对象状态改变时，所有依赖它的对象都得到通知并自动更新」描述的是（ ）模式。",
+   "options": {
+    "A": "Observer",
+    "B": "Mediator",
+    "C": "Publisher-Subscriber 架构风格",
+    "D": "Chain of Responsibility"
+   },
+   "answer": "A",
+   "analysis": "Observer（观察者）一对多广播通知；Mediator（中介者）用中介对象封装多对多交互，减少对象间直接耦合。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "定义与意图",
+   "kpIds": []
+  },
+  {
+   "id": "DP-014",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-014",
+   "stem": "「保证一个类仅有一个实例，并提供一个访问它的全局访问点」描述的是（ ）模式。",
+   "options": {
+    "A": "Singleton",
+    "B": "Prototype",
+    "C": "Flyweight",
+    "D": "Builder"
+   },
+   "answer": "A",
+   "analysis": "Singleton（单例）控制唯一实例；Flyweight（享元）是共享大量细粒度对象以减少内存，并非唯一实例。2026 上半年考情曾考「单例属于创建型模式」。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "定义与意图",
+   "kpIds": []
+  },
+  {
+   "id": "DP-015",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-015",
+   "stem": "「动态地给一个对象增加一些额外的职责，且比生成子类更灵活」描述的是（ ）模式。",
+   "options": {
+    "A": "Decorator",
+    "B": "Adapter",
+    "C": "Proxy",
+    "D": "Composite"
+   },
+   "answer": "A",
+   "analysis": "Decorator（装饰器）以递归组合方式动态叠加职责（如 Java IO 流）；Proxy 控制访问，Adapter 转换接口。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "定义与意图",
+   "kpIds": []
+  },
+  {
+   "id": "DP-016",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-016",
+   "stem": "「定义一个操作中的算法骨架，而将一些步骤延迟到子类中实现」描述的是（ ）模式。",
+   "options": {
+    "A": "Template Method",
+    "B": "Strategy",
+    "C": "Visitor",
+    "D": "Iterator"
+   },
+   "answer": "A",
+   "analysis": "Template Method（模板方法）在父类固定流程骨架、子类覆写钩子步骤（类模式、继承）；Strategy 封装可整体替换的算法族（对象模式、组合）。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "定义与意图",
+   "kpIds": []
+  },
+  {
+   "id": "DP-017",
+   "type": "single",
+   "source": "希赛网公开案例整理·鸭子模拟",
+   "verified": "外部公开案例整理",
+   "no": "DP-017",
+   "stem": "某模拟鸭子游戏，不同鸭子飞行与叫声行为各异且需运行时动态替换，最适合采用（ ）模式。",
+   "options": {
+    "A": "Strategy",
+    "B": "Singleton",
+    "C": "Bridge",
+    "D": "Visitor"
+   },
+   "answer": "A",
+   "analysis": "将 FlyBehavior/QuackBehavior 抽象为策略接口并在 Duck 中组合，可动态替换行为、避免继承爆炸。此即希赛案例题经典「鸭子模拟」考点。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "场景选型",
+   "kpIds": []
+  },
+  {
+   "id": "DP-018",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-018",
+   "stem": "某系统需支持 Windows/Linux/Mac 三种窗口实现，同时有按钮、文本框等多种抽象构件，且两者需独立扩展，最宜采用（ ）。",
+   "options": {
+    "A": "Bridge",
+    "B": "Adapter",
+    "C": "Decorator",
+    "D": "Facade"
+   },
+   "answer": "A",
+   "analysis": "抽象维度（按钮/文本框）与实现维度（OS 平台）正交扩展，正是 Bridge 的典型场景，避免 M×N 个子类。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "场景选型",
+   "kpIds": []
+  },
+  {
+   "id": "DP-019",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-019",
+   "stem": "某订单系统根据支付方式（微信/支付宝/银行卡）在运行时选择不同结算算法，算法可相互替换，宜采用（ ）。",
+   "options": {
+    "A": "Strategy",
+    "B": "Template Method",
+    "C": "Observer",
+    "D": "Prototype"
+   },
+   "answer": "A",
+   "analysis": "多种可互换算法、客户端按需选择 → Strategy；若算法流程固定仅个别步骤不同才用 Template Method。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "场景选型",
+   "kpIds": []
+  },
+  {
+   "id": "DP-020",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-020",
+   "stem": "某系统需对已有第三方支付接口进行适配，使其符合本系统统一支付契约，宜采用（ ）。",
+   "options": {
+    "A": "Adapter",
+    "B": "Bridge",
+    "C": "Proxy",
+    "D": "Facade"
+   },
+   "answer": "A",
+   "analysis": "Adapter 解决「接口不兼容」的事后适配；Bridge 是事前设计抽象与实现分离；Proxy 不改变接口只控制访问。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "场景选型",
+   "kpIds": []
+  },
+  {
+   "id": "DP-021",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-021",
+   "stem": "某复杂报告对象需分步骤构建（选数据源→过滤→排序→渲染→导出），且同一构建流程要产出 PDF/Excel 不同表示，宜采用（ ）。",
+   "options": {
+    "A": "Builder",
+    "B": "Factory Method",
+    "C": "Singleton",
+    "D": "Flyweight"
+   },
+   "answer": "A",
+   "analysis": "Builder 将复杂对象构造过程与表示分离，支持分步构建与不同表示；Factory Method 只解决「创建哪个类」。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "场景选型",
+   "kpIds": []
+  },
+  {
+   "id": "DP-022",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-022",
+   "stem": "某工作流审批支持「部门经理→总监→CFO」多级流转，每级可处理或转交下一级，宜采用（ ）模式。",
+   "options": {
+    "A": "Chain of Responsibility",
+    "B": "Command",
+    "C": "Mediator",
+    "D": "State"
+   },
+   "answer": "A",
+   "analysis": "请求沿处理者链传递，各处理者决定是否处理或转发 → 职责链；Command 侧重请求对象化与撤销。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "场景选型",
+   "kpIds": []
+  },
+  {
+   "id": "DP-023",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-023",
+   "stem": "某文本编辑器需支持「撤销/重做」与操作历史记录，宜采用（ ）模式。",
+   "options": {
+    "A": "Command",
+    "B": "Memento",
+    "C": "Observer",
+    "D": "State"
+   },
+   "answer": "A",
+   "analysis": "Command 把每次操作封装成命令对象存入历史栈，可 undo/redo、排队与日志；Memento 侧重在不破坏封装下捕获/恢复对象内部状态快照。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "场景选型",
+   "kpIds": []
+  },
+  {
+   "id": "DP-024",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-024",
+   "stem": "某系统需为大量重复使用的字符串/图标对象节省内存，把相同内容共享为一份，宜采用（ ）模式。",
+   "options": {
+    "A": "Flyweight",
+    "B": "Singleton",
+    "C": "Prototype",
+    "D": "Composite"
+   },
+   "answer": "A",
+   "analysis": "Flyweight（享元）通过共享内在状态（不变部分）支持海量细粒度对象，外在状态由客户端传入；Singleton 只是全局唯一实例。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "场景选型",
+   "kpIds": []
+  },
+  {
+   "id": "DP-025",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-025",
+   "stem": "UML 类图中，空心三角箭头 + 实线通常表示（ ），空心三角箭头 + 虚线表示（ ）。",
+   "options": {
+    "A": "继承（Generalization）；实现（Realization）",
+    "B": "关联；依赖",
+    "C": "组合；聚合",
+    "D": "依赖；关联"
+   },
+   "answer": "A",
+   "analysis": "实线空心三角=泛化/继承（is-a）；虚线空心三角=实现接口；虚线箭头=依赖；实线普通箭头=关联；实心菱形=组合、空心菱形=聚合。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "UML 与角色识别",
+   "kpIds": []
+  },
+  {
+   "id": "DP-026",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-026",
+   "stem": "UML 类图中，实心菱形与空心菱形分别表示（ ）。",
+   "options": {
+    "A": "组合（强拥有、同生命周期）；聚合（弱拥有、可独立存在）",
+    "B": "聚合；组合",
+    "C": "继承；实现",
+    "D": "依赖；关联"
+   },
+   "answer": "A",
+   "analysis": "组合（Composition）部分不能脱离整体独立存在（如订单与订单项）；聚合（Aggregation）部分可独立存在（如部门与员工）。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "UML 与角色识别",
+   "kpIds": []
+  },
+  {
+   "id": "DP-027",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-027",
+   "stem": "某类图中出现 Context、Strategy、ConcreteStrategyA/B 三个角色，Context 持有 Strategy 接口并调用其算法方法，该结构是（ ）模式。",
+   "options": {
+    "A": "Strategy",
+    "B": "State",
+    "C": "Command",
+    "D": "Template Method"
+   },
+   "answer": "A",
+   "analysis": "Context + Strategy 接口 + 多个 ConcreteStrategy 是策略模式标准类图；State 类图相似但强调对象状态迁移驱动行为变化。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "UML 与角色识别",
+   "kpIds": []
+  },
+  {
+   "id": "DP-028",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-028",
+   "stem": "类图包含 Subject（attach/detach/notify）、Observer（update）及多个 ConcreteObserver，这是（ ）模式。",
+   "options": {
+    "A": "Observer",
+    "B": "Mediator",
+    "C": "Chain of Responsibility",
+    "D": "Visitor"
+   },
+   "answer": "A",
+   "analysis": "Subject 维护观察者列表并广播 notify，是观察者模式标准结构。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "UML 与角色识别",
+   "kpIds": []
+  },
+  {
+   "id": "DP-029",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-029",
+   "stem": "在 UML 中，强调对象之间消息传递时间顺序的图是（ ）；强调对象状态迁移的是（ ）。",
+   "options": {
+    "A": "序列图；状态图",
+    "B": "类图；活动图",
+    "C": "部署图；用例图",
+    "D": "组件图；通信图"
+   },
+   "answer": "A",
+   "analysis": "序列图（顺序图）按时间轴展示对象交互；状态图刻画对象状态机；活动图类似流程图；通信图强调对象组织关系。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "UML 与角色识别",
+   "kpIds": []
+  },
+  {
+   "id": "DP-030",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-030",
+   "stem": "Adapter（适配器）与 Bridge（桥接）的核心区别是（ ）。",
+   "options": {
+    "A": "Adapter 用于事后兼容已有不兼容接口；Bridge 用于事前把抽象与实现分离使二者独立演化",
+    "B": "两者作用完全相同",
+    "C": "Adapter 属于行为型，Bridge 属于创建型",
+    "D": "Bridge 只能用于 Java"
+   },
+   "answer": "A",
+   "analysis": "Adapter 是「补救既有接口差异」，Bridge 是「主动设计正交抽象」；Adapter 可类/对象两种，Bridge 为对象结构型。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "易混对比",
+   "kpIds": []
+  },
+  {
+   "id": "DP-031",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-031",
+   "stem": "Proxy（代理）、Decorator（装饰器）与 Adapter（适配器）的意图分别是（ ）。",
+   "options": {
+    "A": "控制访问；动态增加职责；转换接口",
+    "B": "转换接口；控制访问；动态增加职责",
+    "C": "动态增加职责；转换接口；控制访问",
+    "D": "均为隐藏实现细节"
+   },
+   "answer": "A",
+   "analysis": "Proxy 不改变接口、控制访问（权限/懒加载/远程代理）；Decorator 不改变接口、增强功能且可叠加；Adapter 改变接口以兼容。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "易混对比",
+   "kpIds": []
+  },
+  {
+   "id": "DP-032",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-032",
+   "stem": "Strategy（策略）与 Template Method（模板方法）的主要区别是（ ）。",
+   "options": {
+    "A": "Strategy 用对象组合整体替换算法（对象行为型）；Template Method 用继承固定流程、子类覆写部分步骤（类行为型）",
+    "B": "Strategy 属于结构型",
+    "C": "Template Method 只能用于数据库",
+    "D": "二者没有区别"
+   },
+   "answer": "A",
+   "analysis": "Strategy 是「换整个算法」，运行时可切换；Template Method 是「固定骨架、填空步骤」，编译期由子类决定。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "易混对比",
+   "kpIds": []
+  },
+  {
+   "id": "DP-033",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-033",
+   "stem": "Factory Method（工厂方法）与 Abstract Factory（抽象工厂）的主要区别是（ ）。",
+   "options": {
+    "A": "前者创建一个产品、由子类决定具体类；后者创建一系列相关产品族",
+    "B": "前者属于结构型，后者属于行为型",
+    "C": "前者只能用继承，后者只能用单例",
+    "D": "二者完全相同"
+   },
+   "answer": "A",
+   "analysis": "工厂方法：一个产品等级结构，子类决定 instantiation；抽象工厂：多个产品等级结构组成的「产品族」，如不同主题 UI 套件（按钮+输入框+菜单）。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "易混对比",
+   "kpIds": []
+  },
+  {
+   "id": "DP-034",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-034",
+   "stem": "Observer（观察者）与 Mediator（中介者）的主要区别是（ ）。",
+   "options": {
+    "A": "Observer 是一对多广播通知；Mediator 用中介对象封装多对多交互、降低同事对象耦合",
+    "B": "Observer 属于创建型",
+    "C": "Mediator 只能用于消息中间件",
+    "D": "两者都是结构型"
+   },
+   "answer": "A",
+   "analysis": "Observer 被观察者直接维护观察者列表；Mediator 让各 Colleague 只与中介通信，把网状依赖变为星型依赖。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "易混对比",
+   "kpIds": []
+  },
+  {
+   "id": "DP-035",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-035",
+   "stem": "State（状态）与 Strategy（策略）类图相似，其本质区别在于（ ）。",
+   "options": {
+    "A": "State 的行为选择由对象当前状态驱动并常伴随状态迁移；Strategy 由客户端显式选择可替换算法",
+    "B": "State 属于结构型",
+    "C": "Strategy 不能有多个实现",
+    "D": "二者完全等价"
+   },
+   "answer": "A",
+   "analysis": "State 模式中状态对象通常持有 Context 引用并可触发状态转换；Strategy 由客户注入，算法之间无状态迁移语义。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "易混对比",
+   "kpIds": []
+  },
+  {
+   "id": "DP-036",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-036",
+   "stem": "Singleton（单例）与 Flyweight（享元）的区别是（ ）。",
+   "options": {
+    "A": "单例保证一个类全局唯一实例；享元通过共享不变内在状态复用来支持大量细粒度对象",
+    "B": "单例属于结构型",
+    "C": "享元保证全局只有一个对象",
+    "D": "两者都是行为型"
+   },
+   "answer": "A",
+   "analysis": "Singleton 关注「唯一性」；Flyweight 关注「大量相似对象的内存复用」，享元池可有多个不同内在状态的对象。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "易混对比",
+   "kpIds": []
+  },
+  {
+   "id": "DP-037",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-037",
+   "stem": "「软件实体应对扩展开放、对修改关闭」对应的是（ ）。",
+   "options": {
+    "A": "开闭原则 OCP",
+    "B": "单一职责原则 SRP",
+    "C": "里氏替换原则 LSP",
+    "D": "迪米特法则 LoD"
+   },
+   "answer": "A",
+   "analysis": "开闭原则（Open-Closed Principle）是面向对象设计核心：通过抽象与多态扩展新功能，尽量不修改既有稳定代码。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "设计原则",
+   "kpIds": []
+  },
+  {
+   "id": "DP-038",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-038",
+   "stem": "「子类对象应能够替换其基类对象被使用，且程序行为不变」对应（ ）。",
+   "options": {
+    "A": "里氏替换原则 LSP",
+    "B": "接口隔离原则 ISP",
+    "C": "依赖倒置原则 DIP",
+    "D": "合成复用原则 CRP"
+   },
+   "answer": "A",
+   "analysis": "里氏替换要求子类不改变父类契约（不加强前置条件、不减弱后置条件），是继承复用的正确性保证。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "设计原则",
+   "kpIds": []
+  },
+  {
+   "id": "DP-039",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-039",
+   "stem": "「高层模块不应依赖低层模块，二者都应依赖抽象；抽象不应依赖细节」对应（ ）。",
+   "options": {
+    "A": "依赖倒置原则 DIP",
+    "B": "单一职责原则 SRP",
+    "C": "迪米特法则",
+    "D": "接口隔离原则"
+   },
+   "answer": "A",
+   "analysis": "依赖倒置（Dependency Inversion）通过面向接口编程解耦高层策略与底层实现，是 IoC/DI 的理论基础。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "设计原则",
+   "kpIds": []
+  },
+  {
+   "id": "DP-040",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-040",
+   "stem": "「一个类只应有一个引起它变化的原因」与「 client 不应依赖它不需要的接口」分别对应（ ）。",
+   "options": {
+    "A": "单一职责 SRP；接口隔离 ISP",
+    "B": "开闭 OCP；里氏替换 LSP",
+    "C": "依赖倒置 DIP；迪米特 LoD",
+    "D": "合成复用 CRP；开闭 OCP"
+   },
+   "answer": "A",
+   "analysis": "SRP 强调职责内聚；ISP 建议拆分臃肿接口为多个小接口；迪米特法则（最少知识）强调只与直接朋友通信；合成复用优先组合而非继承。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "设计原则",
+   "kpIds": []
+  },
+  {
+   "id": "DP-041",
+   "type": "single",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-041",
+   "stem": "「优先使用对象组合而非类继承来达到复用」对应（ ）。",
+   "options": {
+    "A": "合成复用原则 CRP",
+    "B": "开闭原则 OCP",
+    "C": "单一职责 SRP",
+    "D": "接口隔离 ISP"
+   },
+   "answer": "A",
+   "analysis": "组合/聚合复用比继承耦合更低、更灵活（黑箱复用），继承易造成类爆炸与脆弱基类问题。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "设计原则",
+   "kpIds": []
+  },
+  {
+   "id": "DP-042",
+   "type": "case",
+   "source": "希赛网公开案例整理·鸭子模拟",
+   "verified": "外部公开案例整理（非原题）",
+   "no": "DP-042",
+   "stem": "【设计模式案例·鸭子模拟游戏（希赛公开案例整理）】某儿童模拟游戏需模拟多种鸭子的发声、飞行与外观，且支持未来灵活扩展新鸭子与新行为。架构师使用 FlyBehavior、QuackBehavior 抽象接口与 Duck 抽象类设计。\n问题1：指出所采用的设计模式名称、意图及优缺点。\n问题2：按「目的」和「范围」两个维度，将 AbstractFactory、Adapter、Chain of Responsibility、Decorator、FactoryMethod、Flyweight、Interpreter、Iterator、TemplateMethod、Visitor 填入创建型/结构型/行为型 × 类/对象 分类表。",
+   "options": "",
+   "answer": "见参考答案要点",
+   "analysis": "【要点】1. 策略模式（Strategy）：定义一组算法族并封装为可互换的行为对象，Context(Duck) 通过组合持有策略接口；优点：避免继承爆炸、运行时可动态切换行为、符合开闭原则；缺点：客户端需了解各策略差异、策略类数量增加。适用性：多个类仅行为不同、需动态切换算法、需屏蔽算法实现细节。实现注意：策略对象共享状态、参数传递、由谁选择策略（客户端或 Context）、对象创建开销。\n2. 目的×范围：类创建型=FactoryMethod；对象创建型=AbstractFactory；类结构型=Adapter(类)；对象结构型=Adapter(对象)/Decorator/Flyweight；类行为型=Interpreter/TemplateMethod；对象行为型=Chain of Responsibility/Iterator/Visitor。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML",
+    "软件工程与项目管理",
+    "架构风格与架构设计"
+   ],
+   "subTopic": "案例分析",
+   "kpIds": []
+  },
+  {
+   "id": "DP-043",
+   "type": "case",
+   "source": "本地PDF·希赛《架构设计师案例模拟题》考点提炼",
+   "verified": "用户本地资料提炼（非原卷）",
+   "no": "DP-043",
+   "stem": "【设计模式案例·在线教育平台质量效用树（依据本地案例模拟题提炼）】某在线教育平台需求包括：(a) 10000 用户并发点播不卡顿；(b) 用户口令入库前做 MD5 处理；(c) 单平台故障时 30 秒内切换；(d) 高清视频码率至少 3Mb/s；(e) 学员不看帮助文档也能正常使用；(f) 学员信息数据库 99.9% 可用；(g) 更改视频加密方式影响安全与性能；(h) 2 人·月内完成扩容部署测试；(i) 30 个并发请求单个 20ms 需 1 秒内完成。\n问题：识别 (a)～(i) 对应的质量属性或功能需求，并说明「敏感点」与「权衡点」的区别及本例中的权衡点。",
+   "options": "",
+   "answer": "见参考答案要点",
+   "analysis": "【要点】a 性能；b 安全性（注意 MD5 已不推荐，实际应加盐慢哈希）；c 可用性；d 性能/功能性；e 易用性；f 可用性；g 安全性与性能的质量属性权衡；h 可修改性/可维护性；i 性能（30×20ms=600ms<1s，理论可达，还需考虑并发调度与网络开销）。敏感点：影响某一个质量属性的架构决策；权衡点：同时影响多个质量属性、必须折中的决策（如 g 加密强度↑→安全性↑但性能↓）。",
+   "chapterNo": 8,
+   "section": "8.01 软件系统质量属性",
+   "topics": [
+    "设计模式与 UML",
+    "质量属性与架构评估"
+   ],
+   "subTopic": "案例分析",
+   "kpIds": []
+  },
+  {
+   "id": "DP-044",
+   "type": "essay",
+   "source": "希赛网公开真题整理·2016下论文试题二",
+   "verified": "外部公开真题整理（考生回忆版）",
+   "no": "DP-044",
+   "stem": "【论文题】论软件设计模式及其应用（2016 下半年真题论题）\n请围绕该论题依次论述：1. 概要叙述你参与开发的软件系统与本人职责；2. 说明常用设计模式的分类及各类特点与包含的模式；3. 详细说明项目中采用了哪些设计模式、如何解决具体问题及实施效果。",
+   "options": "",
+   "answer": "见写作提纲",
+   "analysis": "【理论过滤】只保留「GoF 23 种按目的/范围两个维度分类」+「2–3 个亲自使用的模式（意图/结构/取舍）」+「与 SOLID 原则的关系」，不要背全 23 种定义。\n【提纲】摘要：项目+职责+用了哪几个模式+量化效果。背景：业务复杂度与变更压力。分类概述：创建型/结构型/行为型 + 类/对象范围。主体：选 2 个真实模式（如 Strategy 替换促销算法、Decorator 叠加日志/鉴权、Observer 解耦事件通知），写「问题→为何不用继承/硬编码→模式落地→代价（类增多/间接层）→效果」。量化：变更开发时长、缺陷率、扩展新规则工作量。",
+   "chapterNo": 20,
+   "section": "20.03 论文写作方法",
+   "topics": [
+    "设计模式与 UML",
+    "论文写作"
+   ],
+   "subTopic": "论文写作",
+   "kpIds": []
+  },
+  {
+   "id": "DP-045",
+   "type": "essay",
+   "source": "自编拓展·设计模式",
+   "verified": "自编（非真题），依据教材与公开考纲",
+   "no": "DP-045",
+   "stem": "【论文素材题】论面向对象设计原则在架构设计中的应用\n请围绕该论题依次论述：1. 项目背景与职责；2. 说明 SOLID 与合成复用等原则的内涵及彼此关系；3. 结合项目说明如何运用原则降低耦合、支撑架构演化，并给出量化效果。",
+   "options": "",
+   "answer": "见写作提纲",
+   "analysis": "【理论过滤】选 OCP（扩展点设计）、DIP（依赖抽象支撑 IoC）、SRP（模块职责边界）、CRP（优先组合）四个与架构决策直接相关的原则；LSP/ISP/LoD 点到即可。\n【提纲】以「需求频繁变更导致修改扩散」为切入，写接口抽象与依赖注入如何隔离变化、策略/工厂如何落实开闭、组件组合如何替代深层继承；给出变更影响范围、回归缺陷数、发布周期等前后对比。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML",
+    "论文写作",
+    "架构风格与架构设计"
+   ],
+   "subTopic": "论文写作",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-001",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-001",
+   "stem": "关于 PDR、PDDR、PDRR、MPDRR、WPDRRC 安全模型，下列说法错误的是（ ）。",
+   "options": {
+    "A": "PDR 包含预警（Warning）与管理（Management）功能",
+    "B": "PDDR 相比 PDR 增加了恢复（Recovery）",
+    "C": "MPDRR 比 PDDR 增加了管理（Management）",
+    "D": "WPDRRC 覆盖预警、保护、检测、响应、恢复、反击、管理七个环节"
+   },
+   "answer": "A",
+   "analysis": "PDF 原表：PDR=保护/检测/响应（无预警/恢复/反击/管理）；PDDR=保护/检测/响应/恢复；PDRR 同 4 项；MPDRR=管理+保护+检测+响应+恢复；WPDRRC=预警+保护+检测+响应+恢复+反击+管理。故 A 错。",
+   "chapterNo": 18,
+   "section": "18.04 信息安全整体架构设计(WPDRRC模型)",
+   "topics": [
+    "信息安全与安全架构"
+   ],
+   "subTopic": "安全模型对比",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-002",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-002",
+   "stem": "WPDRRC 安全模型相比 MPDRR 额外强调了（ ）。",
+   "options": {
+    "A": "预警（Warning）与反击（Counterattack）",
+    "B": "仅加密与解密",
+    "C": "仅身份认证",
+    "D": "仅备份恢复"
+   },
+   "answer": "A",
+   "analysis": "WPDRRC = Warning(预警)+Protection+Detection+Response+Recovery+Counterattack+Management，是更完整的信息安全保障体系。",
+   "chapterNo": 18,
+   "section": "18.04 信息安全整体架构设计(WPDRRC模型)",
+   "topics": [
+    "信息安全与安全架构"
+   ],
+   "subTopic": "安全模型对比",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-003",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-003",
+   "stem": "关于恢复块方法与 N 版本程序设计，下列说法正确的是（ ）。",
+   "options": {
+    "A": "恢复块多用于单机、以验收测试检错、采用后向恢复；N 版本多用于多机、以表决检错、采用前向恢复",
+    "B": "两者都采用表决检错",
+    "C": "恢复块实时性优于 N 版本",
+    "D": "N 版本仅运行于单机"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF 对比表：恢复块（单机/验证测试程序/后向恢复/实时性差）；N 版本（多机/表决/前向恢复/实时性好）。",
+   "chapterNo": 9,
+   "section": "9.04 软件可靠性设计",
+   "topics": [
+    "可靠性与架构演化"
+   ],
+   "subTopic": "容错技术对比",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-004",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-004",
+   "stem": "恢复块方法与 N 版本程序设计在「错误检测方法」上的区别分别是（ ）。",
+   "options": {
+    "A": "验收测试程序；表决",
+    "B": "表决；验收测试程序",
+    "C": "CRC 校验；心跳检测",
+    "D": "日志审计；回滚"
+   },
+   "answer": "A",
+   "analysis": "恢复块靠验收测试判断主块结果是否可接受，失败则回退执行备用块（后向恢复）；N 版本靠多版本结果多数表决（前向恢复）。",
+   "chapterNo": 9,
+   "section": "9.04 软件可靠性设计",
+   "topics": [
+    "可靠性与架构演化"
+   ],
+   "subTopic": "容错技术对比",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-005",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-005",
+   "stem": "关于可靠性与可用性，下列说法正确的是（ ）。",
+   "options": {
+    "A": "可靠性是规定时间内无故障运行的能力（无故障概率）；可用性是某给定时刻系统能按要求执行的概率",
+    "B": "两者含义完全等价",
+    "C": "可靠性只关乎硬件，可用性只关乎软件",
+    "D": "可用性一定低于可靠性"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF：可靠性强调「一段时间内持续无故障」，可用性强调「某一时刻可服务」，A=MTBF/(MTBF+MTTR)。",
+   "chapterNo": 9,
+   "section": "9.01 软件可靠性基本概念",
+   "topics": [
+    "可靠性与架构演化",
+    "质量属性与架构评估"
+   ],
+   "subTopic": "概念辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-006",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-006",
+   "stem": "在可靠性指标中，MTTF、MTTR、MTBF 的关系是（ ）。",
+   "options": {
+    "A": "MTBF = MTTF + MTTR；MTTF = 1/λ（λ 为失效率）；MTTR = 1/μ（μ 为修复率）",
+    "B": "MTBF = MTTF − MTTR",
+    "C": "MTBF = MTTR / MTTF",
+    "D": "MTTF = MTBF + MTTR"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF 指标图：MTTF 平均失效前时间 = 1/λ；MTTR 平均修复时间 = 1/μ；MTBF 平均故障间隔时间 = MTTF + MTTR；可用度 = MTTF/(MTTR+MTTF)。实际中 MTTR 很小，常近似 MTBF≈MTTF。",
+   "chapterNo": 9,
+   "section": "9.01 软件可靠性基本概念",
+   "topics": [
+    "可靠性与架构演化"
+   ],
+   "subTopic": "公式辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-007",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-007",
+   "stem": "关于 PERT 图与 Gantt 图，下列说法正确的是（ ）。",
+   "options": {
+    "A": "PERT 图主要描述任务间依赖关系；Gantt 图主要描述任务时间安排与重叠关系",
+    "B": "Gantt 图能直接计算关键路径",
+    "C": "PERT 图不显示任何时间信息",
+    "D": "两者完全等价"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF：PERT 网络模型强调依赖与松弛时间，可算关键路径；Gantt 横道图以日历为基准确认起止时间与并行重叠。",
+   "chapterNo": 5,
+   "section": "5.07 软件项目管理",
+   "topics": [
+    "软件工程与项目管理"
+   ],
+   "subTopic": "模型对比",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-008",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-008",
+   "stem": "关于质量保证（QA）与质量控制（QC），下列说法正确的是（ ）。",
+   "options": {
+    "A": "QA 是阶段性、面向过程的质量审计与过程改进；QC 是实时监控具体结果是否符合标准并消除缺陷原因",
+    "B": "QA 只测代码，QC 只写文档",
+    "C": "两者都是一次性活动",
+    "D": "QC 的输出不能作为 QA 的审计对象"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF：QA 按阶段做系统审计与过程分析，QC 实时检查具体产出的质量并制定纠正方案；QC 结果也是 QA 的审计对象。",
+   "chapterNo": 5,
+   "section": "5.07 软件项目管理",
+   "topics": [
+    "软件工程与项目管理"
+   ],
+   "subTopic": "概念辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-009",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-009",
+   "stem": "在不误总工期前提下，某活动可机动的时间称为（ ）；在不影响紧后活动最早开始时间前提下，该活动可机动的时间称为（ ）。",
+   "options": {
+    "A": "总时差；自由时差",
+    "B": "自由时差；总时差",
+    "C": "关键时差；松弛时差",
+    "D": "最早时差；最迟时差"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF：总时差（松弛时间）=最迟完成−最早完成；自由时差=紧后最早开始−本活动最早完成。总时差为 0 的活动在关键路径上，其自由时差必为 0。",
+   "chapterNo": 5,
+   "section": "5.07 软件项目管理",
+   "topics": [
+    "软件工程与项目管理"
+   ],
+   "subTopic": "公式辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-010",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-010",
+   "stem": "下列操作系统分类与特点对应错误的是（ ）。",
+   "options": {
+    "A": "批处理操作系统 —— 强调交互性与即时响应",
+    "B": "分时操作系统 —— 时间片轮转，多路性、独立性、及时性",
+    "C": "实时操作系统 —— 规定时间内响应并处理，可靠性要求高",
+    "D": "嵌入式操作系统 —— 微型化、可定制、实时可靠、HAL/BSP 支持"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF 表：批处理分单道/多道，宏观并行微观串行，无交互性；交互性属于分时系统。故 A 错。",
+   "chapterNo": 2,
+   "section": "2.03 计算机软件",
+   "topics": [
+    "计算机系统与硬件"
+   ],
+   "subTopic": "概念辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-011",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-011",
+   "stem": "关于同步信号量与互斥信号量，下列说法错误的是（ ）。",
+   "options": {
+    "A": "同步信号量的 P/V 操作一般出现在同一进程中",
+    "B": "互斥信号量控制对临界资源的访问，P/V 成对出现在资源使用前后",
+    "C": "同步用于协调多个进程的执行次序",
+    "D": "PV 操作常用于进程同步与互斥"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF：同步信号量的 P 与 V 一般位于不同进程（一个等信号、一个发信号）；互斥信号量的 P/V 一般在同一个进程中包围临界区。故 A 错。",
+   "chapterNo": 2,
+   "section": "2.03 计算机软件",
+   "topics": [
+    "计算机系统与硬件"
+   ],
+   "subTopic": "概念辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-012",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-012",
+   "stem": "关于嵌入式微处理器分类，将 MPUs 内核、存储器与外设集成在单片芯片上、体积功耗显著降低的是（ ）。",
+   "options": {
+    "A": "MCU（微控制器/单片机）",
+    "B": "MPU（微处理器）",
+    "C": "DSP（信号处理器）",
+    "D": "GPU"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF：MPU 需装配在专门电路板只保留嵌入式相关主板功能；MCU 的最大优点是单片化、体积功耗成本下降、可靠性提高；DSP 采用哈佛结构适合 DSP 算法。",
+   "chapterNo": 16,
+   "section": "16.01 嵌入式系统概述",
+   "topics": [
+    "嵌入式系统"
+   ],
+   "subTopic": "概念辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-013",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-013",
+   "stem": "关于冯·诺依曼结构与哈佛结构，下列说法正确的是（ ）。",
+   "options": {
+    "A": "冯·诺依曼指令与数据合并存于同一存储器、共享总线；哈佛程序与数据分开存储、可并行读取",
+    "B": "哈佛结构指令与数据共总线",
+    "C": "常规 PC 处理器属于哈佛结构",
+    "D": "DSP 属于冯·诺依曼结构"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF 表：PC 处理器（I3/I5/I7）属冯·诺依曼；嵌入式系统处理器与 DSP 多属哈佛结构（4 条总线：指令/数据总线与地址总线独立）。",
+   "chapterNo": 2,
+   "section": "2.02 计算机硬件",
+   "topics": [
+    "计算机系统与硬件",
+    "嵌入式系统"
+   ],
+   "subTopic": "体系对比",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-014",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-014",
+   "stem": "根据任务截止时间确定优先级：截止时间越近优先级越高，且时间期限最近的任务获得最高优先级，这是（ ）调度算法。",
+   "options": {
+    "A": "最早截止期优先 EDF",
+    "B": "最晚截止期优先 LDF",
+    "C": "固定优先级",
+    "D": "时间片轮转"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF：EDF 以截止时间「头端」（最近）确定优先级；LDF 以截止时间「末端」确定优先级；大多数 RTOS 采用可剥夺抢占式调度。",
+   "chapterNo": 16,
+   "section": "16.03 嵌入式系统软件架构设计方法",
+   "topics": [
+    "嵌入式系统"
+   ],
+   "subTopic": "概念辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-015",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-015",
+   "stem": "关于单体内核与微内核，下列说法错误的是（ ）。",
+   "options": {
+    "A": "单体内核把图形、驱动、文件系统等全部放入内核，进程间通信少、效率高但稳定性与安全性较差",
+    "B": "微内核只保留基本功能，其余服务放内核外，便于裁剪移植、可靠性高但用户态/内核态切换频繁导致性能偏低",
+    "C": "鸿蒙操作系统采用微内核设计",
+    "D": "单体内核比微内核更容易裁剪与移植"
+   },
+   "answer": "D",
+   "analysis": "本地 PDF 对比表：微内核便于剪裁和移植（灵活、可扩展）、可靠性/稳定性/安全性高，但性能偏低；单体内核效率高但不易剪裁。故 D 错。",
+   "chapterNo": 16,
+   "section": "16.02 嵌入式系统软件架构原理与特征",
+   "topics": [
+    "嵌入式系统",
+    "架构风格与架构设计"
+   ],
+   "subTopic": "体系对比",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-016",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-016",
+   "stem": "嵌入式数据库中，以「主拷贝/工作版本」常驻内存、活动事务只与实时内存数据库打交道的是（ ）。",
+   "options": {
+    "A": "基于内存的数据库 MMDB",
+    "B": "基于文件的数据库 FDB",
+    "C": "基于网络的数据库 NDB",
+    "D": "关系数据库 RDB"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF：MMDB 是实时系统与数据库系统有机结合，主拷贝常驻内存；FDB 文件直接存盘、访问被动且安全性低；NDB 基于 4G/5G 把嵌入式设备看作远端服务器客户端。",
+   "chapterNo": 16,
+   "section": "16.02 嵌入式系统软件架构原理与特征",
+   "topics": [
+    "嵌入式系统",
+    "数据库与数据架构"
+   ],
+   "subTopic": "概念辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-017",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-017",
+   "stem": "在安全攻击分类中，利用时间、功耗、电磁辐射等旁路信息破解密码算法属于（ ）；截获合法通信数据后重新发送属于（ ）。",
+   "options": {
+    "A": "旁路控制攻击；重放攻击",
+    "B": "SQL 注入；拒绝服务",
+    "C": "缓冲区溢出；XSS",
+    "D": "窃听；业务流分析"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF 攻击表：旁路控制（绕过加解密算法实现中的信息泄露）；重放（截获合法数据重新发送，可用时间戳防御）。",
+   "chapterNo": 18,
+   "section": "18.07 系统架构的脆弱性分析",
+   "topics": [
+    "信息安全与安全架构"
+   ],
+   "subTopic": "概念辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-018",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-018",
+   "stem": "涉及「破坏可用性」的主动攻击是（ ），而「窃听、业务流分析」属于（ ）攻击。",
+   "options": {
+    "A": "拒绝服务 DoS；被动",
+    "B": "篡改；主动",
+    "C": "伪造；被动",
+    "D": "SQL 注入；被动"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF：被动攻击收集信息、破坏保密性（窃听/业务流分析）；主动攻击中中断破坏可用性（DoS）、篡改破坏完整性、伪造破坏真实性。",
+   "chapterNo": 18,
+   "section": "18.07 系统架构的脆弱性分析",
+   "topics": [
+    "信息安全与安全架构"
+   ],
+   "subTopic": "概念辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-019",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-019",
+   "stem": "关于我国网络安全等级保护级别，适用于「中央级国家机关、广播电视部门、重要物资储备单位、金融/能源/交通等关键基础设施」的是（ ）。",
+   "options": {
+    "A": "第三级（安全标记保护级）",
+    "B": "第二级（系统审计保护级）",
+    "C": "第四级（结构化保护级）",
+    "D": "第一级（用户自主保护级）"
+   },
+   "answer": "C",
+   "analysis": "本地 PDF 等保表：一级普通内网用户；二级商务活动非重要单位；三级地方国家机关、金融、邮电通信、能源、交通、大型工商与信息技术企业；四级中央级国家机关、广电、重要物资储备、社会应急服务、尖端科技企业集团、国家重点科研机构、国防建设等；五级国防关键部门。",
+   "chapterNo": 18,
+   "section": "18.03 系统安全体系架构规划框架",
+   "topics": [
+    "信息安全与安全架构"
+   ],
+   "subTopic": "概念辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-020",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-020",
+   "stem": "数据库三级模式结构中，外模式、模式、内模式分别对应（ ）。",
+   "options": {
+    "A": "视图；数据库表（概念/逻辑模式）；物理文件",
+    "B": "物理文件；视图；数据库表",
+    "C": "数据库表；物理文件；视图",
+    "D": "用户程序；视图；索引"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF：外模式对应视图，模式（概念模式）对应数据库表，内模式对应物理文件；外模式/模式映像保证逻辑独立性，模式/内模式映像保证物理独立性（逻辑独立性更难实现）。",
+   "chapterNo": 6,
+   "section": "6.01 数据库基本概念",
+   "topics": [
+    "数据库与数据架构"
+   ],
+   "subTopic": "概念辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-021",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-021",
+   "stem": "关系中能唯一标识元组且不含多余属性的属性或属性组称为（ ）；在关系 R 中不是 R 的主码但又是另一关系主码的属性称为（ ）。",
+   "options": {
+    "A": "候选码；外键（外码）",
+    "B": "主码；全码",
+    "C": "外键；候选码",
+    "D": "全码；主属性"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF：候选码可唯一标识且无冗余；从候选码中选一个为主码；外键是本关系非主码但为另一关系主码；全码是关系的所有属性组成候选码。",
+   "chapterNo": 6,
+   "section": "6.02 关系数据库",
+   "topics": [
+    "数据库与数据架构"
+   ],
+   "subTopic": "概念辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-022",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-022",
+   "stem": "事务并发中，T1 读 A=10 后 T2 将 A 改为 8 并写回，T1 基于已被改变的 A 做后续处理，这类问题称为（ ）。",
+   "options": {
+    "A": "丢失更新",
+    "B": "不可重复读",
+    "C": "读脏数据",
+    "D": "幻读"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF 三图：丢失更新（并发写覆盖）；不可重复读（同一事务两次读同一数据不一致，因他人已提交修改）；读脏数据（读到他人未提交后回滚的数据）。题干 T2 已提交且 T1 基于过时值处理导致更新被覆盖，属丢失更新。",
+   "chapterNo": 6,
+   "section": "6.02 关系数据库",
+   "topics": [
+    "数据库与数据架构"
+   ],
+   "subTopic": "概念辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-023",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-023",
+   "stem": "关于数据库冷备份与热备份，下列说法正确的是（ ）。",
+   "options": {
+    "A": "冷备份须正常关闭数据库后复制文件，备份期间不能做其他工作；热备份在数据库运行时进行，可秒级恢复但维护复杂、不允许失败告终",
+    "B": "热备份必须停机",
+    "C": "冷备份能按表或用户恢复",
+    "D": "热备份只能复制到磁带"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF：冷备份（静态备份）需停库、快速、低维护、高安全，但只能恢复到某一时间点、不能按表/用户恢复；热备份（动态备份）不停机、可表级恢复、恢复快，但出错后果严重、维护困难。",
+   "chapterNo": 6,
+   "section": "6.03 数据库设计",
+   "topics": [
+    "数据库与数据架构"
+   ],
+   "subTopic": "对比辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-024",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-024",
+   "stem": "关于数据库「分区」与「分表」，下列说法正确的是（ ）。",
+   "options": {
+    "A": "二者都使用分布式存储、提升查询效率并降低 I/O 压力，但分区逻辑上仍是一张表，分表逻辑上已是多张表",
+    "B": "分区逻辑上是多张表，分表逻辑上是一张表",
+    "C": "只有分表使用分布式存储",
+    "D": "分区会降低查询效率"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF 对比表：共性是都针对数据表、使用分布式存储、提升查询效率、降低频繁 I/O 压力；差异是分区逻辑仍是一张表、分表逻辑已是多张表。",
+   "chapterNo": 6,
+   "section": "6.03 数据库设计",
+   "topics": [
+    "数据库与数据架构"
+   ],
+   "subTopic": "对比辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-025",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-025",
+   "stem": "用户或应用程序无需知道局部场地使用的是哪种数据模型，这属于分布式数据库的（ ）。",
+   "options": {
+    "A": "局部数据模型透明性（逻辑透明）",
+    "B": "分片透明性",
+    "C": "位置透明性",
+    "D": "复制透明性"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF：分片透明（用户不关心如何分片）、位置透明（不关心存放位置）、局部数据模型透明（不关心局部场地数据模型）。",
+   "chapterNo": 6,
+   "section": "6.05 NoSQL数据库",
+   "topics": [
+    "数据库与数据架构"
+   ],
+   "subTopic": "概念辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-026",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-026",
+   "stem": "关于 DNS 递归查询与迭代查询，下列说法正确的是（ ）。",
+   "options": {
+    "A": "主机向本地域名服务器的查询一般采用递归查询；本地域名服务器向根域名服务器的查询通常采用迭代查询",
+    "B": "主机向本地域名服务器用迭代查询",
+    "C": "根服务器通常采用递归查询以避免负载",
+    "D": "二者完全等价"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF：递归=服务器必须回答最终 IP 与域名映射；迭代=每次只返回一个结果（可能是下一级 DNS 地址）；根服务器与流量大的域名服务器不使用递归，避免过载。",
+   "chapterNo": 2,
+   "section": "2.05 计算机网络",
+   "topics": [
+    "网络与通信架构"
+   ],
+   "subTopic": "对比辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-027",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-027",
+   "stem": "关于 Redis 与 Memcached，下列说法错误的是（ ）。",
+   "options": {
+    "A": "二者都是内存 key-value 存储，Memcached 也支持 list、set、hash 等丰富数据结构",
+    "B": "Redis 支持持久化（RDB/AOF），宕后可恢复；Memcached 挂掉数据不可恢复",
+    "C": "Redis 支持灾备恢复，Memcached 不支持",
+    "D": "简单 K/V 缓存可选 Memcached，有持久化与数据类型需求应选 Redis"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF：Redis 除 String 外还支持 list、set、hash 等结构及持久化；Memcached 主要支持简单 key-value，挂掉数据丢失且不可恢复。故 A 错。",
+   "chapterNo": 6,
+   "section": "6.05 NoSQL数据库",
+   "topics": [
+    "数据库与数据架构"
+   ],
+   "subTopic": "对比辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-028",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-028",
+   "stem": "Redis 持久化方式 RDB 与 AOF 的特点对应正确的是（ ）。",
+   "options": {
+    "A": "RDB 定时全量快照、还原快、数据体积较小但可能丢数据；AOF 追加写命令日志、数据安全高、还原慢且体积大",
+    "B": "RDB 记录每条写命令、数据安全高",
+    "C": "AOF 只做全量快照、还原最快",
+    "D": "二者均无法恢复数据"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF 对比表：RDB 重量级全量备份、保存间隔长、还原快、体积小、安全性低易丢数据；AOF 轻量级增量备份（默认每秒）、安全性高、还原慢、体积大。",
+   "chapterNo": 6,
+   "section": "6.05 NoSQL数据库",
+   "topics": [
+    "数据库与数据架构"
+   ],
+   "subTopic": "对比辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-029",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-029",
+   "stem": "关于微服务与 SOA 的对比，下列说法错误的是（ ）。",
+   "options": {
+    "A": "SOA 强调能拆分的就拆分、细粒度、无集中式总线",
+    "B": "微服务通常纵向按业务划分、由单一组织负责、粒度细、独立部署",
+    "C": "SOA 常按水平分层由不同部门负责、业务逻辑横跨多业务领域、依赖 ESB 集中式集成",
+    "D": "微服务多用 HTTP/REST/JSON 轻量通信，SOA 多用 ESB/WS-SOAP"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF 对比表：A 描述的是微服务而非 SOA；SOA 是「整体的，服务能放一起的都放一起」、粗粒度、企业级自顶向下、ESB 集中式。故 A 错。",
+   "chapterNo": 15,
+   "section": "15.01 SOA的相关概念",
+   "topics": [
+    "SOA与信息系统架构",
+    "云原生与分布式",
+    "架构风格与架构设计"
+   ],
+   "subTopic": "对比辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-030",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-030",
+   "stem": "在 ATAM 架构评估中，关于敏感点与权衡点，下列描述正确的是（ ）。",
+   "options": {
+    "A": "敏感点是影响单个质量属性的特性；权衡点是影响多个质量属性、是多个质量属性的敏感点",
+    "B": "权衡点只影响一个质量属性",
+    "C": "敏感点一定是风险点",
+    "D": "二者含义完全相同"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF：敏感点指架构决策中潜在的影响某一个质量属性的特性；权衡点影响多个质量属性，是多个质量属性的敏感点（如加密强度同时影响安全性与性能）。",
+   "chapterNo": 8,
+   "section": "8.03 ATAM方法架构评估实践",
+   "topics": [
+    "质量属性与架构评估"
+   ],
+   "subTopic": "概念辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-031",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-031",
+   "stem": "关于 MVP 与 MVC 模式，下列说法错误的是（ ）。",
+   "options": {
+    "A": "MVP 中 View 直接使用 Model 并负责界面事件逻辑",
+    "B": "MVP 是 MVC 的变种，实现了 V 与 M 的解耦（V 不直接使用 M）",
+    "C": "MVP 中界面事件由 View 交给 Presenter 处理，更有利于单元测试",
+    "D": "MVC 中视图可直接与模型交互，控制器通常只完成事件分发"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF：MVP 通过 Presenter 隔离 View 与 Model，View 不直接使用 Model，界面事件转交 Presenter，支持更好单元测试；A 描述的是 MVC 特征。故 A 错。",
+   "chapterNo": 13,
+   "section": "13.02 表现层框架设计",
+   "topics": [
+    "架构风格与架构设计",
+    "软件工程与项目管理"
+   ],
+   "subTopic": "对比辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-032",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-032",
+   "stem": "关于构件、对象、模块的对比，下列说法错误的是（ ）。",
+   "options": {
+    "A": "构件具有独立部署单元、可作为第三方组装单元、有外部可见状态",
+    "B": "对象是实例单元、有唯一标志、封装状态与行为",
+    "C": "模块是结构化开发的产物",
+    "D": "构件一定是单个类的实例"
+   },
+   "answer": "D",
+   "analysis": "本地 PDF 表：构件=独立部署+第三方组装+无外部可见状态；对象=实例单元+唯一标志+可能有状态+封装状态行为；模块=结构化开发产物。构件不是单个类的实例，D 错。（注：构件「无外部可见状态」指不暴露内部状态，通过接口交互）.",
+   "chapterNo": 5,
+   "section": "5.06 基于构件的软件工程",
+   "topics": [
+    "软件工程与项目管理",
+    "架构风格与架构设计"
+   ],
+   "subTopic": "概念辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-033",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-033",
+   "stem": "关于无状态服务与有状态服务，下列说法正确的是（ ）。",
+   "options": {
+    "A": "无状态服务处理单次请求所需全部信息要么在请求里、要么可从外部获取，服务本身不存储任何信息；有状态服务会在自身保存数据，先后请求有关联",
+    "B": "无状态服务不能访问数据库",
+    "C": "有状态服务无法水平扩展",
+    "D": "二者只适用于数据库系统"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF：无状态便于水平扩展与故障转移（会话外置到 Redis 等），有状态需在自身保存上下文、请求间有关联。",
+   "chapterNo": 14,
+   "section": "14.02 云原生架构内涵",
+   "topics": [
+    "云原生与分布式",
+    "架构风格与架构设计"
+   ],
+   "subTopic": "概念辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-034",
+   "type": "single",
+   "source": "本地PDF·易混考点",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-034",
+   "stem": "在知识产权法律中，关于著作权与专利权，下列说法正确的是（ ）。",
+   "options": {
+    "A": "著作权不需要申请，作品完成即开始保护；专利权需要申请，有效期从申请日起计算",
+    "B": "著作权需申请且从授权日起保护",
+    "C": "专利权作品完成自动产生",
+    "D": "商标权不需要申请核准"
+   },
+   "answer": "A",
+   "analysis": "本地 PDF 表：著作权/软件著作权不需申请、作品完成即保护（登记便于举证）；专利权需申请、有效期从申请日起算；商标权需申请核准；商业秘密须有保密措施。",
+   "chapterNo": 2,
+   "section": "2.08 系统工程",
+   "topics": [
+    "标准知识产权与数学"
+   ],
+   "subTopic": "概念辨析",
+   "kpIds": []
+  },
+  {
+   "id": "PDF-035",
+   "type": "case",
+   "source": "本地PDF·希赛《架构设计师易混淆知识点》",
+   "verified": "用户本地PDF资料提炼（仅作个人备考，非原卷）",
+   "no": "PDF-035",
+   "stem": "【本地PDF考点·企业应用集成与易混概念综合简答】\n问题1：简述企业应用集成中「表示集成（界面集成）、数据集成、控制集成（功能/应用/API集成）、业务流程集成」各自的含义与适用层级。\n问题2：辨析 BPM（业务流程管理）与 BPR（业务流程重组）的根本区别。\n问题3：辨析 G2C、C2G、G2G 与 G2E 的含义。",
+   "options": "",
+   "answer": "见参考答案要点",
+   "analysis": "【要点】1. 表示集成：整合各系统界面、统一入口产生「整体」感（集成点在系统界面）；数据集成：在逻辑/物理上集中不同来源格式的数据，支撑共享，ETL/数据仓库/联邦数据库均属之；控制集成：在业务逻辑层次借助 RPC/消息中间件集成功能与 API；业务流程集成：定义、授权与管理业务信息交换，改进操作流程、降本提速。\n2. BPR 是对业务流程根本性再思考和彻底性再设计，追求成本/质量/服务/速度的显著成就；BPM 是以持续提升组织业务绩效为目的的系统化方法，不要求所有流程再造，而是基于现有流程规范化设计。\n3. G2C 政府对公民（公共信息、证照管理）；C2G 公民对政府（纳税、罚款、民意反馈、报警医疗消防）；G2G 政府间/政府与公务员互动（基础信息采集、决策支持；G2E 属政府对公务员的内部管理信息系统）。",
+   "chapterNo": 3,
+   "section": "3.08 典型信息系统架构模型",
+   "topics": [
+    "SOA与信息系统架构"
+   ],
+   "subTopic": "案例分析",
+   "kpIds": []
+  },
+  {
+   "id": "INS-001",
+   "type": "single",
+   "source": "希赛网公开考情·2026上半年",
+   "verified": "外部公开考情整理（考生回忆）",
+   "no": "INS-001",
+   "stem": "2026 上半年考情： Singleton（单例）模式按目的划分属于（ ）模式。",
+   "options": {
+    "A": "创建型",
+    "B": "结构型",
+    "C": "行为型",
+    "D": "混合型"
+   },
+   "answer": "A",
+   "analysis": "单例控制类的唯一实例创建，属创建型模式。2026 上半年综合知识考情回忆考点。",
+   "chapterNo": 5,
+   "section": "5.03 系统分析与设计",
+   "topics": [
+    "设计模式与 UML"
+   ],
+   "subTopic": "分类归属",
+   "kpIds": []
+  },
+  {
+   "id": "INS-002",
+   "type": "single",
+   "source": "希赛网公开考情·2026上半年",
+   "verified": "外部公开考情整理（考生回忆）",
+   "no": "INS-002",
+   "stem": "2026 上半年考情：机器学习中，无监督学习的典型任务是（ ）。",
+   "options": {
+    "A": "对没有标签的用户数据进行聚类",
+    "B": "用带标签样本训练分类器",
+    "C": "通过环境奖励学习策略",
+    "D": "依据人工标注做回归预测"
+   },
+   "answer": "A",
+   "analysis": "无监督学习不需要标注样本，典型如 K-means 聚类、Apriori 关联规则、PCA 降维；监督学习需标注（分类/回归）；强化学习靠环境奖励。",
+   "chapterNo": 11,
+   "section": "11.02 人工智能技术概述",
+   "topics": [
+    "大数据与未来技术"
+   ],
+   "subTopic": "",
+   "kpIds": []
+  },
+  {
+   "id": "INS-003",
+   "type": "single",
+   "source": "希赛网公开考情·2026上半年",
+   "verified": "外部公开考情整理（考生回忆）",
+   "no": "INS-003",
+   "stem": "2026 上半年考情：Transformer 模型在自然语言处理中引入的核心机制是（ ）。",
+   "options": {
+    "A": "自注意力机制（Self-Attention）",
+    "B": "手写特征工程",
+    "C": "仅依赖循环神经网络递推",
+    "D": "数据库索引"
+   },
+   "answer": "A",
+   "analysis": "Transformer 以自注意力（多头注意力）并行建模序列内任意位置依赖，替代 RNN 递归，是大模型的基础架构。",
+   "chapterNo": 11,
+   "section": "11.02 人工智能技术概述",
+   "topics": [
+    "大数据与未来技术"
+   ],
+   "subTopic": "",
+   "kpIds": []
+  },
+  {
+   "id": "INS-004",
+   "type": "single",
+   "source": "希赛网公开考情·2026上半年",
+   "verified": "外部公开考情整理（考生回忆）",
+   "no": "INS-004",
+   "stem": "2026 上半年考情：微服务架构中防止单个服务故障引发级联雪崩的常用机制是（ ）。",
+   "options": {
+    "A": "熔断",
+    "B": "增加数据库索引",
+    "C": "提高编码覆盖率",
+    "D": "使用单体数据库"
+   },
+   "answer": "A",
+   "analysis": "熔断（配合限流、降级）在下游失败率超阈值时快速失败，防止线程池耗尽并向上游蔓延，是微服务防雪崩核心手段。",
+   "chapterNo": 14,
+   "section": "14.03 云原生架构相关技术",
+   "topics": [
+    "云原生与分布式"
+   ],
+   "subTopic": "",
+   "kpIds": []
+  },
+  {
+   "id": "INS-005",
+   "type": "single",
+   "source": "希赛网公开考情·2026上半年",
+   "verified": "外部公开考情整理（考生回忆）",
+   "no": "INS-005",
+   "stem": "2026 上半年考情：三重 DES（3DES）的有效密钥长度通常按（ ）位计算。",
+   "options": {
+    "A": "112",
+    "B": "56",
+    "C": "168 且无有效强度折减",
+    "D": "256"
+   },
+   "answer": "A",
+   "analysis": "3DES 使用三次 DES，因 meet-in-the-middle 攻击，有效安全强度约为 112 位（尽管总密钥长度 168 位）。2026 上半年回忆考点。",
+   "chapterNo": 4,
+   "section": "4.04 信息加解密技术",
+   "topics": [
+    "信息安全与安全架构"
+   ],
+   "subTopic": "",
+   "kpIds": []
+  },
+  {
+   "id": "INS-006",
+   "type": "single",
+   "source": "希赛网公开真题整理·2024下第17题",
+   "verified": "外部公开真题整理（考生回忆版）",
+   "no": "INS-006",
+   "stem": "2024 下半年真题考点：在仓库体系结构风格中，（ ）用于说明当前数据的状态。",
+   "options": {
+    "A": "黑板",
+    "B": "中央数据结构",
+    "C": "独立构件",
+    "D": "知识源"
+   },
+   "answer": "B",
+   "analysis": "仓库（Repository）风格包含中央数据结构（说明当前数据状态）与独立构件（对数据存储进行操作）；黑板是仓库风格在解决非结构化问题上的特化，含知识源、黑板数据结构、控制。故 B 正确。",
+   "chapterNo": 7,
+   "section": "7.03 软件架构风格",
+   "topics": [
+    "架构风格与架构设计"
+   ],
+   "subTopic": "",
+   "kpIds": []
+  },
+  {
+   "id": "INS-007",
+   "type": "single",
+   "source": "希赛网公开真题整理·2024下第18题",
+   "verified": "外部公开真题整理（考生回忆版）",
+   "no": "INS-007",
+   "stem": "2024 下半年真题考点：给出关系模式 R(A,B,C,D) 及函数依赖 B→D、AB→C，则 R 的码是（ ）。",
+   "options": {
+    "A": "B",
+    "B": "D",
+    "C": "AB",
+    "D": "A"
+   },
+   "answer": "C",
+   "analysis": "AB 的闭包：AB→D（由 B→D），AB→C（由 AB→C），故 AB+ = ABCD 能决定全部属性；A+ = A、B+ = BD，均不能决定全属性，故码为 AB。",
+   "chapterNo": 6,
+   "section": "6.02 关系数据库",
+   "topics": [
+    "数据库与数据架构"
+   ],
+   "subTopic": "",
+   "kpIds": []
+  },
+  {
+   "id": "INS-008",
+   "type": "single",
+   "source": "希赛网公开真题整理·2024下第19题",
+   "verified": "外部公开真题整理（考生回忆版）",
+   "no": "INS-008",
+   "stem": "2024 下半年真题考点：关于 DSSA（特定领域软件体系结构），说法正确的是（ ）。",
+   "options": {
+    "A": "DSSA 的建立过程是并发的、递归的和反复进行的",
+    "B": "定义领域特定元素阶段的重点是确定用户需求",
+    "C": "定义领域模型和体系结构阶段重点是增加构件",
+    "D": "不同领域中 DSSA 创建和使用过程完全相同"
+   },
+   "answer": "A",
+   "analysis": "DSSA 建立是并发、递归、反复的过程；定义领域特定元素阶段重点是界定领域范围与元素；定义领域模型和体系结构阶段重点是建立领域模型与 DSSA；不同领域过程需裁剪，D 错。",
+   "chapterNo": 7,
+   "section": "7.05 特定领域软件体系结构",
+   "topics": [
+    "架构风格与架构设计"
+   ],
+   "subTopic": "",
+   "kpIds": []
+  },
+  {
+   "id": "INS-009",
+   "type": "single",
+   "source": "希赛网公开真题整理·2024下第11题",
+   "verified": "外部公开真题整理（考生回忆版）",
+   "no": "INS-009",
+   "stem": "2024 下半年真题考点：基于内容的推荐方法「不属于」其优点的是（ ）。",
+   "options": {
+    "A": "能推荐新的或不流行的项目",
+    "B": "能为特殊兴趣爱好用户推荐",
+    "C": "不需要其他用户数据",
+    "D": "能够为新用户产生推荐"
+   },
+   "answer": "D",
+   "analysis": "基于内容的推荐依赖用户历史偏好画像，新用户无历史数据时存在冷启动问题，故 D 不是其优点。",
+   "chapterNo": 11,
+   "section": "11.02 人工智能技术概述",
+   "topics": [
+    "大数据与未来技术"
+   ],
+   "subTopic": "",
+   "kpIds": []
+  },
+  {
+   "id": "INS-010",
+   "type": "single",
+   "source": "希赛网公开真题整理·2017下第51题",
+   "verified": "外部公开真题整理（考生回忆版）",
+   "no": "INS-010",
+   "stem": "2017 下半年真题考点：某公司 VIP 管理系统需根据不同商场活动不定期更新会员审核与折扣标准，最适合的架构风格是（ ）。",
+   "options": {
+    "A": "事件驱动系统",
+    "B": "主程序-子程序",
+    "C": "黑板",
+    "D": "管道-过滤器"
+   },
+   "answer": "A",
+   "analysis": "规则/标准频繁动态更新、需对活动事件作出响应 → 事件驱动（或规则/解释器方向）；在给定选项中事件驱动最合适。",
+   "chapterNo": 7,
+   "section": "7.03 软件架构风格",
+   "topics": [
+    "架构风格与架构设计"
+   ],
+   "subTopic": "",
+   "kpIds": []
+  }
+ ],
+ "patternGuide": {
+  "title": "设计模式 · 8 类考法与得分口诀",
+  "subtitle": "依据现行第 2 版教材第 5/7 章 + 2016—2026 真题/机构考情整理",
+  "categories": [
+   {
+    "name": "① 分类归属",
+    "desc": "按「目的」分创建型/结构型/行为型，按「范围」分类模式/对象模式；必背 5+7+11 分布。",
+    "tip": "口诀：创五（工抽构原单）、构七（适桥组装外享代）、行十一（解模责命迭中备观状策访）；类模式仅 Factory Method、Template Method、Interpreter、Adapter(类)。"
+   },
+   {
+    "name": "② 定义与意图匹配",
+    "desc": "给模式定义或经典原句，问模式名称（2017/2018 高频四连空）。",
+    "tip": "抓关键词：创建产品族→AbstractFactory；抽象/实现分离→Bridge；请求封装成对象→Command；一对多通知→Observer；动态加职责→Decorator。"
+   },
+   {
+    "name": "③ 业务场景选型",
+    "desc": "给具体工程场景，选最合适的模式并说明理由。",
+    "tip": "先判「问题类型」：创建复杂→Builder；接口不兼容→Adapter；算法可换→Strategy；多级传递→Chain；海量共享→Flyweight。"
+   },
+   {
+    "name": "④ UML 类图与角色识别",
+    "desc": "根据 Context/Strategy、Subject/Observer、组合/聚合箭头等类图要素识别模式。",
+    "tip": "实线空心三角=继承，虚线空心三角=实现，实心菱形=组合，空心菱形=聚合；序列图讲时间顺序、状态图讲状态迁移。"
+   },
+   {
+    "name": "⑤ 易混模式对比",
+    "desc": "Adapter/Bridge/Proxy/Decorator、Strategy/TemplateMethod、FactoryMethod/AbstractFactory、Observer/Mediator、State/Strategy 对比。",
+    "tip": "Adapter 改接口、Proxy 控访问、Decorator 加功能、Bridge 分离维度；Strategy 换整体算法，Template 填空步骤。"
+   },
+   {
+    "name": "⑥ 面向对象设计原则",
+    "desc": "SOLID + 合成复用原则，常与模式意图结合考。",
+    "tip": "OCP 对扩展开放、DIP 依赖抽象、LSP 子类可替换、SRP 单一职责、ISP 接口隔离、LoD 最少知识、CRP 优先组合。"
+   },
+   {
+    "name": "⑦ 案例分析填空与简答",
+    "desc": "案例题中给类图/场景，要求写模式名、意图、优缺点、适用性、实现注意（如鸭子模拟）。",
+    "tip": "模板：名称→意图→结构角色→适用性→优点（解耦/扩展）→缺点（类增多/间接层）→实现注意，分条写满采分点。"
+   },
+   {
+    "name": "⑧ 论文与综合论述",
+    "desc": "「论软件设计模式及其应用」（2016 下真题）及结合架构演化的论述。",
+    "tip": "不要罗列 23 种定义；过滤出 2–3 个真实用到的模式，按「问题→为何不用继承→模式落地→权衡代价→量化效果」成文。"
+   }
+  ]
+ }
+}
