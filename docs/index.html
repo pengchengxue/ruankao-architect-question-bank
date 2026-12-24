@@ -147,6 +147,12 @@ button{cursor:pointer}
 textarea{width:100%;min-height:110px;border:1px solid var(--border);background:var(--surface-2);border-radius:8px;padding:10px 12px;resize:vertical;outline:none;font-size:13px}
 textarea:focus{border-color:var(--accent);background:var(--surface)}
 .q-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.q-jump{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;min-width:210px}
+.q-jump input{width:76px;height:36px;text-align:center;border:1px solid var(--border);border-radius:7px;background:var(--surface-2);color:var(--text);font-size:14px;outline:none}
+.q-jump input:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.q-image{max-width:100%;height:auto;display:block;margin:10px auto;cursor:zoom-in;border-radius:6px}
+.img-failed{display:inline-block;padding:5px 8px;border:1px dashed var(--border);border-radius:5px;color:var(--muted);font-size:12px}
+.img-failed a{color:var(--accent)}
 .jump-grid{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}
 .jump{width:30px;height:28px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);font-size:11px;color:var(--text-soft)}
 .jump.cur{border-color:var(--accent);background:var(--accent);color:#fff;font-weight:700}
@@ -317,7 +323,10 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
   .result,.analysis{padding:10px 11px}
   .jump{width:34px;height:32px;font-size:12px}
   .fc-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
-  .card img,.mat-body img,.q-stem img,.analysis img{max-width:100%;height:auto}
+  .card img,.mat-body img,.q-stem img,.analysis img,.q-image{max-width:100%;height:auto}
+  .q-image{display:block;margin:8px auto;cursor:zoom-in}
+  .img-failed{display:inline-block;padding:5px 8px;border:1px dashed var(--border);border-radius:5px;color:var(--muted);font-size:12px}
+  .img-failed a{color:var(--accent)}
   .main svg{max-width:100%;height:auto}
   /* 表单与速记/导图 */
   .opts-line{gap:6px}
@@ -380,7 +389,7 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
 (function(){
   /* 仓库根目录 index.html 是网页版壳；本地 file:// 直接打开时自动跳到单文件离线版 */
   if(location.protocol==='file:'){ location.replace('软考架构师刷题题库.html'); return; }
-  var VER='8884829a';
+  var VER='5da82f57';
   function el(id){ return document.getElementById(id); }
   function msg(t){ var e=el('mLoadMsg'); if(e) e.textContent=t; }
   function pct(p){ var b=el('mLoadBar'); if(b) b.style.width=Math.max(0,Math.min(100,p*100)).toFixed(1)+'%'; }

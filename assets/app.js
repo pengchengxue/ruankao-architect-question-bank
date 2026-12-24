@@ -6,7 +6,22 @@ const QM = Object.fromEntries(QS.map(q=>[q.id,q]));
 const TYPE = {single:'单选',multi:'多选',fill:'图填空',calc:'计算专项',case:'案例分析',essay:'论文'};
 const $ = s => document.querySelector(s);
 const esc = s => String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-function fmt(s){ return esc(s).replace(/\n/g,'<br>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>'); }
+function fmt(s){
+  return esc(s)
+    .replace(/\[\[IMG:([^|\]]+)\|([^\]]*)\]\]/g,function(_,src,alt){ return '<img class="q-image" src="'+src+'" alt="'+alt+'" title="点击放大" loading="lazy" onclick="openQImg(this)" onerror="imgErr(this)">'; })
+    .replace(/\[\[IMGFAIL:([^|\]]+)\|([^\]]*)\]\]/g,function(_,src,alt){ return '<span class="img-failed" title="'+alt+'">⚠️ 原图暂不可用（'+alt+'） <a href="'+src+'" target="_blank" rel="noopener noreferrer">查看原图</a></span>'; })
+    .replace(/\n/g,'<br>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>');
+}
+function openQImg(el){
+  const box=$('#lightbox'); if(!box) return;
+  $('#lightboxImg').src=el.src; $('#lightboxCap').textContent=el.alt||'题目原图';
+  box.classList.add('open');
+}
+function imgErr(el){
+  const s=document.createElement('span'); s.className='img-failed';
+  s.textContent='⚠️ 原图加载失败（'+(el.alt||'题目原图')+'）：请确认 assets/question-images 目录与题库文件同级';
+  el.replaceWith(s);
+}
 function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
 let ST = {answers:{},fav:{},rating:{},papers:[],termHighlight:true};
@@ -121,7 +136,8 @@ function examBar(){
   if(!EF) return '';
   return '<div class="exam-bar">'+
     '<div class="eb-ico">📅</div>'+
-    '<div class="eb-main"><div class="eb-line">2027 上半年考期预计：<b>'+esc(EF.dateLabel)+'</b>　<a href="'+esc(EF.officialUrl)+'" target="_blank" rel="noopener noreferrer">官方主站 ↗</a></div></div>'+
+    '<div class="eb-main"><div class="eb-line">2027 上半年考期预计：<b>'+esc(EF.dateLabel)+'</b>　<a href="'+esc(EF.officialUrl)+'" target="_blank" rel="noopener noreferrer">官方主站 ↗</a></div>'+
+    (EF.registrationForecast?'<div class="eb-line" style="margin-top:4px;font-size:12px">预计报名有效时间：<b>'+esc(EF.registrationForecast.label)+'</b>；'+esc(EF.registrationForecast.recommendedLabel)+'（以本省官方通知为准）</div>':'')+'</div>'+
     '<div class="eb-cd"><div class="eb-num" id="ebDays">—</div><div class="eb-unit">天后开考（预计）</div></div>'+
   '</div>';
 }
@@ -177,6 +193,13 @@ function forecastCard(){
     (EF.history||[]).map(x=>'<tr><td>'+esc(x.year)+'</td><td>'+esc(x.date)+'</td><td class="muted">'+esc(x.note)+'</td></tr>').join('')+'</table>';
   h+='<div class="guide-block"><h3>推演依据</h3><div class="gbody">'+fmt(EF.basis)+'</div></div>';
   h+='<div class="guide-block"><h3>报名与公告节奏</h3><div class="gbody">'+fmt(EF.registration)+'</div></div>';
+  const RF=EF.registrationForecast;
+  if(RF){
+    h+='<div class="notice"><b>2027 上半年预计报名有效时间：</b>'+esc(RF.label)+'<br><b>操作建议：</b>'+esc(RF.recommendedLabel)+'。报名窗口按省设置、通常不设补报，缴费成功才算完成报名。</div>';
+    h+='<table class="fc-table"><tr><th>地区</th><th>考期</th><th>公开通知中的报名窗口</th></tr>'+(RF.history||[]).map(x=>'<tr><td>'+esc(x.area)+'</td><td>'+esc(x.period)+'</td><td>'+esc(x.window)+'</td></tr>').join('')+'</table>';
+    h+='<div class="guide-block"><h3>报名预估依据</h3><div class="gbody">'+fmt(RF.basis)+'</div></div>';
+    h+='<div class="quick">'+(RF.sources||[]).map(x=>'<a class="btn ghost sm" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">↗ '+esc(x.label)+'</a>').join('')+'<a class="btn ghost sm" href="https://bm.ruankao.org.cn/" target="_blank" rel="noopener noreferrer">↗ 官方报名平台</a></div>';
+  }
   h+='<div class="notice warn"><b>需核实：</b>'+esc(EF.caveat)+'</div>';
   h+='<div class="muted">'+esc(EF.officialNote)+'</div>';
   h+='<div class="quick"><a class="btn ghost sm" href="'+esc(EF.officialUrl)+'" target="_blank" rel="noopener noreferrer">↗ 中国计算机技术职业资格网</a></div></div>';
@@ -327,9 +350,21 @@ function resumeSession(){
 }
 function qNav(){
   return '<div class="q-nav"><button class="btn ghost" '+(qi<=0?'disabled':'')+' onclick="gotoQ('+(qi-1)+')">← 上一题</button>'+
-    '<span class="muted">'+(qi+1)+' / '+queue.length+'</span>'+
+    '<form class="q-jump" onsubmit="event.preventDefault();jumpToInput()"><span class="muted">跳至第</span><input id="qJumpInput" type="number" min="1" max="'+queue.length+'" value="'+(qi+1)+'" inputmode="numeric" aria-label="跳转到第几题"><span class="muted">/ '+queue.length+' 题</span><button class="btn ghost sm" type="submit">跳转</button></form>'+
     '<button class="btn ghost" '+(qi>=queue.length-1?'disabled':'')+' onclick="gotoQ('+(qi+1)+')">下一题 →</button></div>'+
-    '<div class="jump-grid">'+(queue.length<=120?queue.map((id,i)=>'<button class="jump '+(i===qi?'cur':(!redoIds.has(id)&&ST.answers[id]?(ST.answers[id].correct?'ok':'bad'):''))+'" title="'+(i+1)+'" onclick="gotoQ('+i+')">'+(i+1)+'</button>').join(''):'<span class="muted">题量较大，使用上一题/下一题导航</span>')+'</div>';
+    '<div class="jump-grid">'+(queue.length<=120?queue.map((id,i)=>'<button class="jump '+(i===qi?'cur':(!redoIds.has(id)&&ST.answers[id]?(ST.answers[id].correct?'ok':'bad'):''))+'" title="'+(i+1)+'" onclick="gotoQ('+i+')">'+(i+1)+'</button>').join(''):'<span class="muted">本卷共 '+queue.length+' 题，可在上方输入题号跳转；小题库会显示题号格。</span>')+'</div>';
+}
+function jumpToInput(){
+  const el=$('#qJumpInput'); if(!el) return;
+  const n=Number(el.value);
+  if(!Number.isInteger(n)||n<1||n>queue.length){ alert('请输入 1—'+queue.length+' 之间的整数题号'); el.focus(); el.select(); return; }
+  gotoQ(n-1);
+}
+function jumpExamToInput(){
+  const el=$('#examJumpInput'); if(!el||!exam) return;
+  const n=Number(el.value);
+  if(!Number.isInteger(n)||n<1||n>exam.ids.length){ alert('请输入 1—'+exam.ids.length+' 之间的整数题号'); el.focus(); el.select(); return; }
+  exam.idx=n-1; render(); window.scrollTo({top:0});
 }
 function gotoQ(i){ qi=Math.max(0,Math.min(queue.length-1,i)); draft={}; render(); window.scrollTo({top:0}); }
 function shuffleQueue(){ queue=shuffle(queue); qi=0; draft={}; render(); }
@@ -709,9 +744,9 @@ function renderExam(){
     h+='<textarea id="eta-'+q.id+'" placeholder="请按「要点分条 + 场景依据 + 权衡」作答，交卷后对照参考答案自评" onblur="exam.ans[\''+q.id+'\']=this.value">'+esc(exam.ans[q.id]||'')+'</textarea>';
   }
   h+='<div class="q-nav"><button class="btn ghost" '+(exam.idx<=0?'disabled':'')+' onclick="exam.idx--;render()">← 上一题</button>'+
-    '<span class="muted">'+(exam.idx+1)+' / '+exam.ids.length+'</span>'+
+    '<form class="q-jump" onsubmit="event.preventDefault();jumpExamToInput()"><span class="muted">跳至第</span><input id="examJumpInput" type="number" min="1" max="'+exam.ids.length+'" value="'+(exam.idx+1)+'" inputmode="numeric" aria-label="跳转到第几题"><span class="muted">/ '+exam.ids.length+' 题</span><button class="btn ghost sm" type="submit">跳转</button></form>'+
     '<button class="btn ghost" '+(exam.idx>=exam.ids.length-1?'disabled':'')+' onclick="exam.idx++;render()">下一题 →</button></div>'+
-    '<div class="jump-grid">'+exam.ids.map((id,i)=>'<button class="jump '+(i===exam.idx?'cur':(exam.ans[id]?'ok':''))+'" onclick="exam.idx='+i+';render()">'+(i+1)+'</button>').join('')+'</div></div>';
+    '<div class="jump-grid">'+(exam.ids.length<=120?exam.ids.map((id,i)=>'<button class="jump '+(i===exam.idx?'cur':(exam.ans[id]?'ok':''))+'" onclick="exam.idx='+i+';render()">'+(i+1)+'</button>').join(''):'<span class="muted">本卷共 '+exam.ids.length+' 题，可在上方输入题号跳转；小题库会显示题号格。</span>')+'</div></div>';
   $('#main').innerHTML=h;
   if(window._clk) clearInterval(window._clk);
   window._clk=setInterval(()=>{
@@ -800,7 +835,7 @@ function renderWrongCenter(){
         '<span class="tag red">错 '+((a.times||1)-1)+' 次</span>'+
         '<button class="btn ghost sm" style="margin-left:auto" onclick="setQueue([\''+id+'\'],\'错题重做\',\'custom\',true)">练习</button>'+
         '<button class="btn ghost sm" onclick="markMastered(\''+id+'\')">✓ 已掌握</button></div>'+
-        '<div style="font-size:13px">'+fmt(q.stem.slice(0,300))+(q.stem.length>300?'…':'')+'</div>'+
+        '<div style="font-size:13px">'+fmt(q.stem.slice(0,300).replace(/\[\[(?:IMG|IMGFAIL):[^\]]*$/,''))+(q.stem.length>300?'…':'')+'</div>'+
         '<div class="muted">你的答案：'+esc(a.choice||'主观题')+'　正确答案：<b>'+esc(q.answer)+'</b></div></div>';
     }).join('')+'</div>';
   }
@@ -1040,6 +1075,8 @@ document.addEventListener('keydown',e=>{
   if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
   if(e.key==='ArrowLeft'&&view==='practice'&&qi>0) gotoQ(qi-1);
   if(e.key==='ArrowRight'&&view==='practice'&&qi<queue.length-1) gotoQ(qi+1);
+  if(e.key==='ArrowLeft'&&view==='exam'&&exam&&!exam.submitted&&exam.idx>0){ exam.idx--; render(); }
+  if(e.key==='ArrowRight'&&view==='exam'&&exam&&!exam.submitted&&exam.idx<exam.ids.length-1){ exam.idx++; render(); }
 });
 applyTheme(); applyFs(); render();
 updateExamCountdown(); setInterval(updateExamCountdown,60000);

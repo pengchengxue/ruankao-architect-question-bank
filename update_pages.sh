@@ -2,7 +2,10 @@
 # 本地重建 HTML 后，同步部署产物并触发 GitHub Pages 云端部署
 set -e
 cd "$(dirname "$0")"
-if [ -d "/Users/peng/Desktop/系统架构设计师题" ]; then python3 build_desktop_bank.py; fi
+if [ -d "/Users/peng/Desktop/系统架构设计师题" ]; then
+  python3 download_question_images.py
+  python3 build_desktop_bank.py
+fi
 python3 build_question_bank.py
 python3 render_question_bank.py
 python3 build_site.py

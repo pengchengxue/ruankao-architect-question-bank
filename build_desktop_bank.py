@@ -26,18 +26,36 @@ SOURCE = "桌面题库·用户本地导出"
 VERIFIED = "用户本地题库导出（以原文件答案为准；含原题库解析，非官方原卷）"
 
 
+IMAGE_MANIFEST_PATH = ROOT / "assets" / "question-images" / "manifest.json"
+try:
+    IMAGE_MANIFEST = json.loads(IMAGE_MANIFEST_PATH.read_text(encoding="utf-8"))
+except (OSError, ValueError):
+    IMAGE_MANIFEST = {}
+
+
+def image_token(match) -> str:
+    """保留原图位置；下载成功引用本地图，失败保留可点击的原地址。"""
+    tag = match.group(0)
+    src_m = re.search(r'\bsrc\s*=\s*["\']([^"\']+)', tag, re.I)
+    alt_m = re.search(r'\b(?:alt|title)\s*=\s*["\']([^"\']*)', tag, re.I)
+    src = html.unescape(src_m.group(1)) if src_m else ""
+    alt = html.unescape(alt_m.group(1)) if alt_m else "题目原图"
+    if "ueditor" in src and "spacer.gif" in src:
+        return ""  # 编辑器透明占位图，不属于题目内容。
+    info = IMAGE_MANIFEST.get(src, {})
+    local = info.get("src", "")
+    if local and info.get("status") in {"ok", "cached"} and (ROOT / local).exists():
+        return "\n[[IMG:" + local + "|" + alt + "]]\n"
+    return "\n[[IMGFAIL:" + src + "|" + alt + "]]\n"
+
+
 def h2t(s) -> str:
-    """HTML 片段转可读纯文本；图片转成明确占位，不假装图还在。"""
+    """HTML 片段转可读文本；原图转换为页面可还原的图片标记。"""
     if not s:
         return ""
-    s = html.unescape(str(s))
-    s = re.sub(
-        r'<img[^>]*?(?:alt|title)="([^"]*)"[^>]*>',
-        lambda m: "\n[原题含图：" + m.group(1) + "]\n",
-        s,
-        flags=re.I,
-    )
-    s = re.sub(r"<img[^>]*>", "\n[原题含图]\n", s, flags=re.I)
+    # 部分导出字段把 HTML 属性引号二次转义为 \"，需先还原再识别图片。
+    s = html.unescape(str(s)).replace('\\"', '"')
+    s = re.sub(r"<img\b[^>]*>", image_token, s, flags=re.I)
     s = re.sub(r"<br\s*/?>|</p>|</div>|</li>|</tr>|</h\d>", "\n", s, flags=re.I)
     s = re.sub(r"<[^>]+>", "", s)
     s = html.unescape(s).replace("\xa0", " ").replace("\u3000", " ")
@@ -49,6 +67,7 @@ def h2t(s) -> str:
 def norm(s) -> str:
     """去噪题干，用于与现有题库做重复匹配。"""
     s = h2t(s)
+    s = re.sub(r"\[\[(?:IMG|IMGFAIL):[^\]]*\]\]", "", s)
     s = re.sub(r"【共用题干[^】]*】", "", s)
     for t in ("（请作答此空）", "(请作答此空)", "（请作答此空 ）", "（本题）", "(本题)",
               "（____）", "(____)", "（  ）", "（ ）", "[图示/表格，见原题]", "[原题含图]"):
@@ -159,30 +178,38 @@ def main():
             num, nums = "", []
             title = re.sub(r"[（(]\s*(?:本题|请作答此空)\s*[）)]", "(1)", title)
         stem = (material + "\n\n" + title).strip() if material else title
-        if "[原题含图" in stem:
-            stem += "\n\n⚠️ 原题含图形/表格，本库以文字描述呈现，图形请核对原资料。"
 
         options = {}
         for i, o in enumerate(q.get("option") or []):
             options["ABCD"[i]] = h2t(o)
-        analyze = h2t(q.get("analyze"))
-        if analyze in ("无", "略", "见解析", "请看解析"):
-            analyze = ""
 
         if options:
             qtype = "single"
             ans_raw = h2t((q.get("answer") or [""])[0]).strip()
             answer = ans_raw if re.fullmatch(r"[ABCD]", ans_raw) else ""
+            analyze = h2t(q.get("analyze"))
+            if analyze in ("无", "略", "见解析", "请看解析"):
+                analyze = ""
             if not answer:
                 anomalies.append((qid, fname, "客观题答案非单字母", ans_raw[:60]))
         else:
             qtype = "essay" if show == "论文题" else "case"
-            answer = "\n".join(h2t(a) for a in (q.get("answer") or []) if h2t(a)).strip()
-            if not answer:
+            analyze = h2t(q.get("analyze"))
+            if analyze in ("无", "略", "见解析", "请看解析"):
+                analyze = ""
+            ref_answer = "\n".join(h2t(a) for a in (q.get("answer") or []) if h2t(a)).strip()
+            # 主观题的参考答案常含原题图片；题库页面只渲染 analysis，
+            # 因此把参考答案（连同 [[IMG:...]] 标记）并入 analysis，避免图片与答案丢失。
+            parts = ([analyze] if analyze else []) + ([("【参考答案】\n" if analyze else "") + ref_answer] if ref_answer else [])
+            analyze = "\n\n".join(parts)
+            answer = "见解析 / 参考答案" if analyze else ""
+            if not analyze:
                 anomalies.append((qid, fname, "主观题答案为空", ""))
 
         if not stem:
             anomalies.append((qid, fname, "题干为空", ""))
+        if "[[IMGFAIL:" in (stem + analyze + " ".join(options.values())):
+            stem += "\n\n⚠️ 部分原图未能从原地址下载，可点击图片占位中的「查看原图」；其余图形已保存在本地。"
 
         topics = choose_topics(ch_no, stem, section, qtype)
         out.append({
