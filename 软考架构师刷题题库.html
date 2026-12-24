@@ -349,6 +349,20 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
   .icon-btn{padding:0 6px}
   .stat .num{font-size:19px}
 }
+/* 主观题作答历史 */
+.hist-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 14px}
+.hist-bar .muted{margin-left:auto}
+.hist-item{border:1px solid var(--border);border-radius:9px;background:var(--surface-2);padding:10px 12px;margin-top:8px}
+.hist-item .hi-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.hist-item .hi-head b{color:var(--text)}
+.hist-item .hi-body{white-space:pre-wrap;line-height:1.7;font-size:13px;margin-top:7px;color:var(--text);max-height:320px;overflow:auto}
+.hist-item .hi-body.fold{max-height:88px;overflow:hidden}
+.hist-item .hi-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hist-q{border:1px solid var(--border);border-radius:11px;padding:14px 16px;margin-bottom:12px;background:var(--surface)}
+.hist-q>h4{margin:0 0 8px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.hist-q .hq-stem{font-size:13px;color:var(--text-soft);margin-bottom:8px;line-height:1.6}
+.hist-q .hq-ref{margin-top:8px;border-top:1px dashed var(--border);padding-top:8px;font-size:12px;color:var(--text-soft);max-height:200px;overflow:auto}
+.hist-empty{padding:28px;text-align:center;color:var(--muted);font-size:13px}
 @media print{
   body{background:#fff}
   .topbar,.wrap,#printArea .no-print{display:none!important}
@@ -402,9 +416,116 @@ function imgErr(el){
 }
 function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
-let ST = {answers:{},fav:{},rating:{},papers:[],termHighlight:true};
+let ST = {answers:{},fav:{},rating:{},papers:[],termHighlight:true,subjHistory:{}};
 try{ ST = Object.assign(ST, JSON.parse(localStorage.getItem('rk_bank_state_v1')||'{}')); }catch(e){}
-function save(){ try{ localStorage.setItem('rk_bank_state_v1',JSON.stringify(ST)); }catch(e){} }
+ST.subjHistory = ST.subjHistory || {};
+/* ---------- 主观题（案例/论文）作答历史：多次作答 + JSON 文件持久化 ---------- */
+const HIST_SCHEMA='ruankao-architect-subjective-history-v1';
+let HIST_FILE=null;                       // 会话内绑定的本地 JSON 文件句柄（File System Access API）
+let HIST_DIRTY=false, HIST_TIMER=null;
+function save(){
+  try{ localStorage.setItem('rk_bank_state_v1',JSON.stringify(ST)); }catch(e){}
+  if(HIST_DIRTY) scheduleHISTWrite();
+}
+function subjHistory(id){ return (ST.subjHistory&&ST.subjHistory[id])||[]; }
+function subjHistCount(){ return Object.values(ST.subjHistory).reduce((n,a)=>n+(a?a.length:0),0); }
+function addSubjHistory(id,text,source,self){
+  text=String(text||'').trim();
+  if(!text) return false;
+  ST.subjHistory=ST.subjHistory||{};
+  const arr=ST.subjHistory[id]=ST.subjHistory[id]||[];
+  if(arr[0]&&arr[0].text===text) return false;   // 连续重复内容不重复留档
+  arr.unshift({ts:Date.now(),at:new Date().toLocaleString('zh-CN',{hour12:false}),
+    words:text.replace(/\s/g,'').length,source:source||'练习',self:self||'',text});
+  if(arr.length>200) arr.length=200;
+  HIST_DIRTY=true; save();
+  return true;
+}
+function delSubjHistory(id,ts){
+  const arr=ST.subjHistory[id]; if(!arr) return;
+  ST.subjHistory[id]=arr.filter(x=>x.ts!==ts);
+  if(!ST.subjHistory[id].length) delete ST.subjHistory[id];
+  HIST_DIRTY=true; save(); render();
+}
+function historyPayload(){
+  const questions={}; let count=0;
+  Object.keys(ST.subjHistory).sort().forEach(id=>{
+    const arr=(ST.subjHistory[id]||[]).slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+    if(arr.length){ questions[id]=arr; count+=arr.length; }
+  });
+  return {schema:HIST_SCHEMA,exportedAt:new Date().toLocaleString('zh-CN',{hour12:false}),
+    total:count,questionCount:Object.keys(questions).length,questions};
+}
+function downloadHistoryJSON(){
+  const payload=historyPayload(), s=JSON.stringify(payload,null,2);
+  const blob=new Blob([s],{type:'application/json;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  const d=new Date(), pad=n=>String(n).padStart(2,'0');
+  a.download='软考架构师_主观题作答历史_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  HIST_DIRTY=false;
+  const st=document.getElementById('histFileStatus'); if(st) st.textContent='⬇ 已导出 '+payload.total+' 条作答历史到 JSON 文件';
+}
+function importHistoryJSON(file){
+  if(!file) return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const d=JSON.parse(rd.result);
+      const qs=d.questions||d.subjHistory||null;
+      if(!qs||typeof qs!=='object') throw new Error('未找到 questions 字段');
+      ST.subjHistory=ST.subjHistory||{};
+      let added=0;
+      Object.keys(qs).forEach(id=>{
+        if(!QM[id]) return;
+        const incoming=Array.isArray(qs[id])?qs[id]:[];
+        const cur=ST.subjHistory[id]=ST.subjHistory[id]||[];
+        const seen=new Set(cur.map(x=>x.ts+'|'+x.text));
+        incoming.forEach(x=>{
+          if(!x||!x.text) return;
+          const rec={ts:Number(x.ts)||Date.now(),at:String(x.at||''),words:Number(x.words)||String(x.text).replace(/\s/g,'').length,
+            source:String(x.source||'导入'),self:String(x.self||''),text:String(x.text)};
+          const k=rec.ts+'|'+rec.text;
+          if(!seen.has(k)){ cur.push(rec); seen.add(k); added++; }
+        });
+        cur.sort((a,b)=>(b.ts||0)-(a.ts||0));
+      });
+      HIST_DIRTY=true; save(); render();
+      alert('导入完成：新增 '+added+' 条作答历史（已自动去重合并）');
+    }catch(e){ alert('导入失败：JSON 格式不符合作答历史文件（'+e.message+'）'); }
+  };
+  rd.readAsText(file,'utf-8');
+}
+async function bindHistoryFile(){
+  if(typeof window.showSaveFilePicker!=='function'){
+    alert('当前浏览器不支持自动写本地文件，请使用「⬇ 导出 JSON 文件」手动保存；Chrome / Edge 桌面版可使用自动绑定。');
+    return;
+  }
+  try{
+    HIST_FILE=await window.showSaveFilePicker({suggestedName:'软考架构师_主观题作答历史.json',
+      types:[{description:'作答历史 JSON',accept:{'application/json':['.json']}}]});
+    await writeHistoryFile();
+    render();
+    alert('已绑定 '+HIST_FILE.name+'，之后每次保存案例/论文作答都会自动写入该 JSON 文件。');
+  }catch(e){ if(e&&e.name!=='AbortError') alert('绑定本地文件失败：'+e.message+'（可改用导出 JSON）'); }
+}
+async function writeHistoryFile(){
+  if(!HIST_FILE) return;
+  try{
+    const w=await HIST_FILE.createWritable();
+    await w.write(JSON.stringify(historyPayload(),null,2));
+    await w.close();
+    HIST_DIRTY=false;
+    const st=document.getElementById('histFileStatus');
+    if(st) st.textContent='✅ 已自动同步至 '+HIST_FILE.name+' · '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
+  }catch(e){ console.warn('写作答历史文件失败',e); }
+}
+function scheduleHISTWrite(){
+  clearTimeout(HIST_TIMER);
+  HIST_TIMER=setTimeout(writeHistoryFile,600);
+}
 let theme='light', fs=15;
 try{ theme=localStorage.getItem('rk_bank_theme')||'light'; fs=Number(localStorage.getItem('rk_bank_fs')||15)||15; }catch(e){}
 function applyTheme(){ document.documentElement.dataset.theme=theme; $('#themeBtn').textContent=theme==='dark'?'☀️':'🌙'; }
@@ -427,7 +548,7 @@ function toggleSearch(){
   if(on) setTimeout(()=>{ const i=$('#globalSearch'); if(i){ i.focus(); } },30);
 }
 function render(){
-  const tabs=[['home','📊 概览'],['practice','✍️ 刷题'],['builder','🎯 自由组卷'],['guide','🎓 应试辅导'],['exam','⏱ 模拟考'],['wrong','❌ 错题本'],['fav','⭐ 收藏'],['materials','📚 速记与导图'],['report','📈 学习报告']];
+  const tabs=[['home','📊 概览'],['practice','✍️ 刷题'],['builder','🎯 自由组卷'],['guide','🎓 应试辅导'],['exam','⏱ 模拟考'],['wrong','❌ 错题本'],['history','📝 作答历史'],['fav','⭐ 收藏'],['materials','📚 速记与导图'],['report','📈 学习报告']];
   $('#tabs').innerHTML=tabs.map(([k,l])=>'<button class="tab '+(view===k?'active':'')+'" onclick="nav(\''+k+'\')">'+l+'</button>').join('');
   const tEl=$('#tabs'), aEl=tEl.querySelector('.tab.active');
   if(aEl){ const max=tEl.scrollWidth-tEl.clientWidth; if(max>0){ const x=aEl.offsetLeft-tEl.offsetLeft; tEl.scrollLeft=Math.max(0,Math.min(max,x-(tEl.clientWidth-aEl.offsetWidth)/2)); } }
@@ -437,6 +558,7 @@ function render(){
   else if(view==='practice') renderPractice();
   else if(view==='builder') renderBuilder();
   else if(view==='wrong') renderWrongCenter();
+  else if(view==='history') renderHistory();
   else if(view==='fav') renderList('fav');
   else if(view==='exam') renderExam();
   else if(view==='guide') renderGuide();
@@ -840,23 +962,65 @@ function renderQuestion(q){
     }).join('')+'</div>';
   } else {
     const val=(draft[q.id]&&draft[q.id][0])||'';
-    h+='<textarea id="ta-'+q.id+'" placeholder="'+(q.type==='case'?'请写出你的分析要点（质量属性识别、架构战术、权衡理由…）':'请列出写作提纲与关键论点')+'" '+(ans?'readonly':'')+'>'+esc(val)+'</textarea>';
-    h+='<div class="muted" style="margin-top:4px">解析版含参考答案与提纲；作答后点「查看参考答案」进行自评。</div>';
+    const hn=subjHistory(q.id).length;
+    h+='<textarea id="ta-'+q.id+'" placeholder="'+(q.type==='case'?'请写出你的分析要点（质量属性识别、架构战术、权衡理由…）':'请列出写作提纲与关键论点')+'" oninput="draft[\''+q.id+'\']=[this.value]">'+esc(val)+'</textarea>';
+    h+='<div class="muted" id="subjSaveTip" style="margin-top:4px">💾 可反复修改并多次保存作答，每次都会单独留存历史'+(hn?'（已存 <b>'+hn+'</b> 次）':'')+'；准备好后点「查看参考答案」自评。</div>';
   }
+  const isSubj=!isObj&&!isFill;
   h+='<div class="q-actions">';
-  if(!ans){
-    h+= (isObj||isFill)?'<button class="btn" onclick="submitQ(\''+q.id+'\')">提交答案</button>'
-             :'<button class="btn" onclick="revealQ(\''+q.id+'\')">查看参考答案</button>';
+  if(isSubj){
+    h+='<button class="btn" onclick="saveSubjAnswer(\''+q.id+'\')">💾 保存作答</button>';
+    h+='<button class="btn ghost" onclick="toggleSubjHistory(\''+q.id+'\')">🕘 作答历史 ('+subjHistory(q.id).length+')</button>';
+    if(!ans) h+='<button class="btn ghost" onclick="revealQ(\''+q.id+'\')">查看参考答案</button>';
+    else h+='<button class="btn ghost" onclick="unrevealQ(\''+q.id+'\')">↺ 重新作答</button>';
+  } else if(!ans){
+    h+='<button class="btn" onclick="submitQ(\''+q.id+'\')">提交答案</button>';
   }
   h+='<button class="btn ghost" onclick="toggleFav(\''+q.id+'\')">'+(ST.fav[q.id]?'★ 已收藏':'☆ 收藏')+'</button>';
-  if(ans) h+='<button class="btn ghost" onclick="resetQ(\''+q.id+'\')">↺ 重做本题</button>';
-  if(ans&&!isObj&&!isFill){
+  if(ans&&!isSubj) h+='<button class="btn ghost" onclick="resetQ(\''+q.id+'\')">↺ 重做本题</button>';
+  if(ans&&isSubj){
     h+='<span class="muted">自评：</span>'+
       [['ok','掌握'],['mid','模糊'],['bad','未掌握']].map(([k,l])=>'<button class="btn ghost sm" onclick="rateQ(\''+q.id+'\',\''+k+'\')" '+(ST.rating[q.id]===k?'style="border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text)"':'')+'>'+l+'</button>').join('');
   }
   h+='</div>';
   if(ans) h+=resultBlock(q,a);
+  if(isSubj) h+=subjHistoryBlock(q);
   return h;
+}
+function saveSubjAnswer(id){
+  const ta=document.getElementById('ta-'+id), val=ta?ta.value:'';
+  draft[id]=[val];
+  const ok=addSubjHistory(id,val,'练习',ST.rating[id]||'');
+  render();
+  const el=document.getElementById('subjSaveTip');
+  if(el) el.textContent=ok?('✅ 已保存第 '+subjHistory(id).length+' 次作答 · '+new Date().toLocaleTimeString('zh-CN',{hour12:false})+'，可继续修改再次保存'):'⚠️ 作答内容为空，或与此前最近一次完全相同，未重复留档';
+}
+function toggleSubjHistory(id){ window._histOpen=window._histOpen||{}; window._histOpen[id]=!window._histOpen[id]; render(); }
+function unrevealQ(id){ redoIds.delete(id); delete ST.answers[id]; delete draft[id]; save(); render(); }
+function loadSubjHistory(id,ts){
+  const rec=subjHistory(id).find(x=>x.ts===ts); if(!rec) return;
+  draft[id]=[rec.text]; render();
+  const ta=document.getElementById('ta-'+id); if(ta) ta.scrollIntoView({block:'center',behavior:'smooth'});
+}
+function histItemHTML(id,x,showRef){
+  const selfTxt={'ok':'掌握','mid':'模糊','bad':'未掌握'}[x.self]||'';
+  return '<div class="hist-item"><div class="hi-head"><b>#'+x.at+'</b>'+
+    '<span class="tag">'+esc(x.source||'练习')+'</span><span class="tag">'+x.words+' 字</span>'+
+    (selfTxt?'<span class="tag '+(x.self==='ok'?'green':(x.self==='bad'?'red':'amber'))+'">自评：'+selfTxt+'</span>':'')+
+    '<button class="btn ghost sm" style="margin-left:auto" onclick="toggleHistFold(this)">展开/收起</button>'+
+    '</div><div class="hi-body fold">'+esc(x.text)+'</div>'+
+    '<div class="hi-acts"><button class="btn ghost sm" onclick="loadSubjHistory(\''+id+'\','+x.ts+')">↺ 载入此答案继续修改</button>'+
+    '<button class="btn ghost sm" onclick="if(confirm(\'删除这条作答历史？\'))delSubjHistory(\''+id+'\','+x.ts+')">🗑 删除</button>'+
+    (showRef?'<button class="btn ghost sm" onclick="toggleHistRef(this)">查看参考答案</button>':'')+'</div>'+
+    (showRef?'<div class="hq-ref" style="display:none">'+fmt(QM[id].analysis||'暂无参考答案')+'</div>':'')+'</div>';
+}
+function toggleHistFold(btn){ const b=btn.parentElement.nextElementSibling; if(b) b.classList.toggle('fold'); }
+function toggleHistRef(btn){ const b=btn.parentElement.nextElementSibling; if(b) b.style.display=b.style.display==='none'?'block':'none'; }
+function subjHistoryBlock(q){
+  const arr=subjHistory(q.id);
+  if(!(window._histOpen&&window._histOpen[q.id])) return '';
+  return '<div class="card" style="margin-top:14px;box-shadow:none"><h2>🕘 本题作答历史 <span class="muted">共 '+arr.length+' 次 · 按时间倒序</span></h2>'+
+    (arr.length?arr.map(x=>histItemHTML(q.id,x,true)).join(''):'<div class="hist-empty">暂无保存记录，作答后点「💾 保存作答」即可留档。</div>')+'</div>';
 }
 function pick(id,k){
   const q=QM[id];
@@ -913,13 +1077,19 @@ function submitQ(id){
   save(); render();
 }
 function revealQ(id){
-  const ta=document.getElementById('ta-'+id), redo=redoIds.has(id);
-  ST.answers[id]={done:true,correct:false,choice:ta?ta.value:'',times:((ST.answers[id]&&ST.answers[id].times)||0)+1,lastAt:Date.now(),self:1};
+  const ta=document.getElementById('ta-'+id), redo=redoIds.has(id), val=ta?ta.value:'';
+  if(val.trim()) addSubjHistory(id,val,'练习',ST.rating[id]||'');
+  ST.answers[id]={done:true,correct:false,choice:val,times:((ST.answers[id]&&ST.answers[id].times)||0)+1,lastAt:Date.now(),self:1};
   if(redo) redoIds.delete(id);
-  save(); render();
+  HIST_DIRTY=true; save(); render();
 }
 function resetQ(id){ redoIds.add(id); delete draft[id]; render(); }
-function rateQ(id,v){ ST.rating[id]=v; save(); render(); }
+function rateQ(id,v){
+  ST.rating[id]=v;
+  const arr=subjHistory(id);
+  if(arr.length) arr[0].self=v;
+  HIST_DIRTY=true; save(); render();
+}
 function toggleFav(id){ ST.fav[id]=!ST.fav[id]; save(); render(); }
 function resultBlock(q,a){
   let h='<div class="result '+(a.correct?'ok':'bad')+'"><h4>'+(a.correct?'✅ 回答正确':'❌ 回答错误')+(a.times>1?' · 累计作答 '+a.times+' 次':'')+'</h4>';
@@ -1183,7 +1353,7 @@ function renderExam(){
   } else if(obj){
     h+='<div class="opts">'+Object.keys(q.options).sort().map(k=>'<div class="opt '+(String(exam.ans[q.id]||'').includes(k)?'sel':'')+'" onclick="pickExam(\''+q.id+'\',\''+k+'\')"><span class="k">'+k+'.</span><span>'+fmt(q.options[k])+'</span></div>').join('')+'</div>';
   } else {
-    h+='<textarea id="eta-'+q.id+'" placeholder="请按「要点分条 + 场景依据 + 权衡」作答，交卷后对照参考答案自评" onblur="exam.ans[\''+q.id+'\']=this.value">'+esc(exam.ans[q.id]||'')+'</textarea>';
+    h+='<textarea id="eta-'+q.id+'" placeholder="请按「要点分条 + 场景依据 + 权衡」作答，交卷后自动存入作答历史并对照参考答案自评" oninput="exam.ans[\''+q.id+'\']=this.value" onblur="exam.ans[\''+q.id+'\']=this.value">'+esc(exam.ans[q.id]||'')+'</textarea>';
   }
   h+='<div class="q-nav"><button class="btn ghost" '+(exam.idx<=0?'disabled':'')+' onclick="exam.idx--;render()">← 上一题</button>'+
     '<form class="q-jump" onsubmit="event.preventDefault();jumpExamToInput()"><span class="muted">跳至第</span><input id="examJumpInput" type="number" min="1" max="'+exam.ids.length+'" value="'+(exam.idx+1)+'" inputmode="numeric" aria-label="跳转到第几题"><span class="muted">/ '+exam.ids.length+' 题</span><button class="btn ghost sm" type="submit">跳转</button></form>'+
@@ -1220,6 +1390,15 @@ function submitExam(auto){
   const score=exam.pass?Math.round(right/exam.ids.length*45):0;
   ST.examHistory=ST.examHistory||[];
   ST.examHistory.unshift({name:exam.name,at:new Date().toLocaleString(),score:exam.pass?right:0,total:exam.ids.length,rate:objIds.length?Math.round(right/objIds.length*100):0,pass:exam.pass});
+  // 案例/论文作答自动留档，保留多次作答历史
+  let subjSaved=0;
+  exam.ids.forEach(id=>{
+    const q=QM[id];
+    if(q&&(q.type==='case'||q.type==='essay')&&String(exam.ans[id]||'').trim()){
+      if(addSubjHistory(id,exam.ans[id],exam.name,exam.ratings[id]||'')) subjSaved++;
+    }
+  });
+  if(subjSaved) HIST_DIRTY=true;
   save(); render();
 }
 function renderExamResult(){
@@ -1243,16 +1422,31 @@ function renderExamResult(){
     '<button class="btn ghost" onclick="nav(\'report\')">📈 查看学习报告</button></div></div>';
   const subjective=exam.ids.filter(id=>['case','essay'].includes(QM[id].type));
   if(subjective.length){
-    h+='<div class="card"><h2>📝 主观题参考答案对照（自评）</h2>'+subjective.map((id,i)=>{
-      const q=QM[id];
-      return '<div class="topic-card"><h4>'+(i+1)+'. '+esc(q.no||q.stem.slice(0,40))+'</h4>'+
+    h+='<div class="card"><h2>📝 主观题作答记录与参考答案对照（自评）</h2><div class="muted" style="margin-bottom:10px">本次交卷已自动把主观题作答存入历史，可在「📝 作答历史」中回看历次答案或导出 JSON 文件。</div>'+subjective.map((id,i)=>{
+      const q=QM[id], my=String(exam.ans[id]||'').trim(), hn=subjHistory(id).length;
+      return '<div class="topic-card"><h4>'+(i+1)+'. '+esc(q.no||q.stem.slice(0,40))+
+        ' <span class="tag '+(q.type==='essay'?'amber':'green')+'">'+TYPE[q.type]+'</span></h4>'+
+        '<div class="hist-item" style="margin-top:4px"><div class="hi-head"><b>本次作答</b>'+
+        (my?'<span class="tag">'+my.replace(/\s/g,'').length+' 字</span>':'<span class="tag red">未作答</span>')+
+        '<span class="tag blue">累计历史 '+hn+' 次</span>'+
+        '<button class="btn ghost sm" style="margin-left:auto" onclick="openSubjHistoryOf(\''+id+'\')">🕘 查看历次答案</button>'+
+        (my?'<button class="btn ghost sm" onclick="toggleHistFold(this)">展开/收起</button>':'')+'</div>'+
+        (my?'<div class="hi-body fold">'+esc(my)+'</div>':'')+'</div>'+
         (q.analysisSource?'<div class="notice warn" style="font-size:12px;padding:8px 12px;margin:6px 0">📌 解析来源：'+esc(q.analysisSource)+'</div>':'')+
         '<div class="gbody">'+fmt(q.analysis||'暂无参考答案')+'</div>'+
-        '<div class="quick">'+[['ok','掌握'],['mid','模糊'],['bad','未掌握']].map(([k,l])=>'<button class="btn ghost sm" onclick="exam.ratings[\''+id+'\']=\''+k+'\';this.parentElement.querySelectorAll(\'button\').forEach(b=>b.style.opacity=.6);this.style.opacity=1;this.style.borderColor=\'var(--accent)\'">'+l+'</button>').join('')+'</div></div>';
+        '<div class="quick">'+[['ok','掌握'],['mid','模糊'],['bad','未掌握']].map(([k,l])=>'<button class="btn ghost sm" onclick="rateExamSubj(\''+id+'\',\''+k+'\',this)" '+(exam.ratings[id]===k?'style="border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text)"':'')+'>'+l+'</button>').join('')+'</div></div>';
     }).join('')+'</div>';
   }
   $('#main').innerHTML=h;
 }
+function rateExamSubj(id,k,btn){
+  exam.ratings[id]=k;
+  const arr=subjHistory(id);
+  if(arr.length){ arr[0].self=k; HIST_DIRTY=true; save(); }
+  btn.parentElement.querySelectorAll('button').forEach(b=>{ b.style.opacity=.6; b.style.borderColor=''; b.style.background=''; });
+  btn.style.opacity=1; btn.style.borderColor='var(--accent)'; btn.style.background='var(--accent-soft)';
+}
+function openSubjHistoryOf(id){ window._histFilterQ=id; nav('history'); }
 
 /* ---------- wrong center & learning report ---------- */
 function wrongIds(){ return Object.keys(ST.answers).filter(id=>ST.answers[id]&&ST.answers[id].done&&!ST.answers[id].correct&&QM[id]&&!((ST.mastered||{})[id])); }
@@ -1289,6 +1483,70 @@ function exportWrong(){ const ids=wrongIds().filter(id=>matchQ(QM[id]));
   if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>alert('已复制 '+ids.length+' 道错题到剪贴板'));
   else alert('请手动复制'); }
 
+/* ---------- 作答历史总览（案例 / 论文） ---------- */
+let HIST_UI={type:'all',q:'',expand:false};
+function renderHistory(){
+  window._histFilterQ=window._histFilterQ||'';
+  const all=Object.keys(ST.subjHistory).filter(id=>QM[id]&&subjHistory(id).length);
+  const total=subjHistCount();
+  const caseCnt=all.filter(id=>QM[id].type==='case').reduce((n,id)=>n+subjHistory(id).length,0);
+  const essayCnt=all.filter(id=>QM[id].type==='essay').reduce((n,id)=>n+subjHistory(id).length,0);
+  let ids=all;
+  if(window._histFilterQ&&QM[window._histFilterQ]) ids=ids.filter(id=>id===window._histFilterQ);
+  if(HIST_UI.type!=='all') ids=ids.filter(id=>QM[id].type===HIST_UI.type);
+  const kw=HIST_UI.q.trim().toLowerCase();
+  if(kw) ids=ids.filter(id=>{
+    const q=QM[id];
+    return (q.stem||'').toLowerCase().includes(kw)||subjHistory(id).some(x=>String(x.text||'').toLowerCase().includes(kw));
+  });
+  ids.sort((a,b)=>{
+    const ta=a===window._histFilterQ?1:0, tb=b===window._histFilterQ?1:0;
+    if(ta!==tb) return ta-tb;
+    return (subjHistory(b)[0]?.ts||0)-(subjHistory(a)[0]?.ts||0);
+  });
+  let h='<div class="card"><h2>📝 主观题作答历史 <span class="muted">案例分析 / 论文 · 多次作答逐次留档</span></h2>'+
+    '<div class="stats">'+stat(total,'累计作答次数')+stat(all.length,'涉及题目')+stat(caseCnt,'案例作答')+stat(essayCnt,'论文作答')+'</div>'+
+    '<div class="notice">每次在练习页点「💾 保存作答」、查看参考答案或模拟考交卷时，案例/论文作答都会追加一条历史记录（不会覆盖旧答案）。记录默认存于本机浏览器，可导出为 JSON 文件备份；Chrome / Edge 桌面版可绑定本地 JSON 文件实现自动写入。</div>'+
+    '<div class="hist-bar">'+
+      (window.showSaveFilePicker?'<button class="btn" onclick="bindHistoryFile()">🔗 '+(HIST_FILE?'重新绑定':'绑定本地')+' JSON 文件（自动保存）</button>':'')+
+      '<button class="btn ghost" onclick="downloadHistoryJSON()">⬇ 导出 JSON 文件</button>'+
+      '<button class="btn ghost" onclick="document.getElementById(\'histImportInput\').click()">⬆ 导入 JSON 文件</button>'+
+      '<input type="file" id="histImportInput" accept=".json,application/json" style="display:none" onchange="importHistoryJSON(this.files[0]);this.value=\'\'">'+
+      (total?'<button class="btn ghost" onclick="if(confirm(\'确定清空全部主观题作答历史？建议先导出 JSON 备份。\')){ST.subjHistory={};HIST_DIRTY=true;save();render();}">🗑 清空历史</button>':'')+
+      '<span class="muted" id="histFileStatus">'+(HIST_FILE?'✅ 已绑定 '+HIST_FILE.name:'尚未绑定本地文件')+'</span>'+
+    '</div>'+
+    '<div class="hist-bar" style="margin-bottom:0">'+
+      '<span class="tag click '+(HIST_UI.type==='all'?'blue':'')+'" onclick="HIST_UI.type=\'all\';renderHistory()">全部 ('+total+')</span>'+
+      '<span class="tag click '+(HIST_UI.type==='case'?'blue':'')+'" onclick="HIST_UI.type=\'case\';renderHistory()">案例分析 ('+caseCnt+')</span>'+
+      '<span class="tag click '+(HIST_UI.type==='essay'?'blue':'')+'" onclick="HIST_UI.type=\'essay\';renderHistory()">论文 ('+essayCnt+')</span>'+
+      '<input id="histSearch" placeholder="搜索题干或作答内容…" value="'+esc(HIST_UI.q)+'" oninput="HIST_UI.q=this.value;renderHistory();const i=document.getElementById(\'histSearch\');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}" style="min-width:220px;height:32px;border:1px solid var(--border);border-radius:7px;background:var(--surface-2);padding:0 10px;font-size:13px;outline:none">'+
+      (window._histFilterQ?'<button class="btn ghost sm" onclick="window._histFilterQ=\'\';renderHistory()">✕ 取消单题筛选</button>':'')+
+    '</div></div>';
+  if(!ids.length){
+    h+='<div class="card"><div class="hist-empty">暂无符合条件的作答历史。到「✍️ 刷题」选择案例/论文题，作答后点「💾 保存作答」即可开始积累。</div></div>';
+  } else {
+    h+='<div class="card"><h2>答题记录明细 <span class="muted">共 '+ids.length+' 题 · 点击下方按钮可载入旧答案继续修改</span></h2>'+
+      ids.map(id=>{
+        const q=QM[id], arr=subjHistory(id);
+        return '<div class="hist-q"><h4>'+esc(q.no||q.id)+' <span class="tag '+(q.type==='essay'?'amber':'green')+'">'+TYPE[q.type]+'</span>'+
+          '<span class="tag blue">'+arr.length+' 次作答</span>'+
+          (q.examSubject?'<span class="tag">'+esc(q.examSubject)+'</span>':'')+
+          '<button class="btn ghost sm" style="margin-left:auto" onclick="practiceOne(\''+id+'\')">✍️ 再练此题</button></h4>'+
+          '<div class="hq-stem">'+fmt(q.stem.slice(0,260).replace(/\[\[(?:IMG|IMGFAIL):[^\]]*$/,''))+(q.stem.length>260?'…':'')+'</div>'+
+          arr.map(x=>histItemHTML(id,x,true)).join('')+
+          '<div class="hq-ref"><b>参考答案 / 解析：</b><br>'+fmt(q.analysis||'暂无参考答案')+'</div></div>';
+      }).join('')+'</div>';
+  }
+  $('#main').innerHTML=h;
+}
+function practiceOne(id){
+  const idx=QS.findIndex(q=>q.id===id);
+  if(idx<0){ alert('该题不在可练习题库中'); return; }
+  F=blankF(); queue=QS.map(q=>q.id); qi=idx; mode='browse'; customTitle='单题练习'; draft={};
+  window._histOpen=window._histOpen||{}; window._histOpen[id]=true;
+  nav('practice');
+}
+
 function renderReport(){
   const done=Object.values(ST.answers).filter(a=>a&&a.done);
   const ok=done.filter(a=>a.correct).length;
@@ -1298,7 +1556,9 @@ function renderReport(){
   let h='<div class="card"><h2>📈 学习报告 <span class="muted">基于本机答题记录实时生成</span></h2>'+
     '<div class="stats">'+stat(done.length,'累计作答')+stat(rate+'%','总体正确率')+stat(sc.wrong,'待攻克错题')+
     stat(sc.fav,'收藏题')+stat(hist.length,'模考次数')+
-    stat(hist.length?Math.max(...hist.map(x=>x.rate||0))+'%':'—','最高模考正确率')+'</div>';
+    stat(subjHistCount(),'主观题作答留档')+
+    stat(hist.length?Math.max(...hist.map(x=>x.rate||0))+'%':'—','最高模考正确率')+
+    '</div><div class="quick"><button class="btn ghost sm" onclick="nav(\'history\')">📝 查看案例/论文作答历史并导出 JSON</button></div>';
   // 动态建议
   const byCh={},byT={},byTy={};
   done.forEach(a=>{ const q=QM[Object.keys(ST.answers).find(id=>ST.answers[id]===a)]; if(!q) return;
@@ -1510,7 +1770,7 @@ function printIds(enc){
 }
 
 /* ---------- global ---------- */
-$('#globalSearch').addEventListener('input',()=>{ if(view==='practice') applyFilter(); else if(['wrong','fav','builder','guide'].includes(view)) render(); else if(view==='home'){ mode='browse'; customTitle='搜索结果'; nav('practice'); } });
+$('#globalSearch').addEventListener('input',()=>{ if(view==='practice') applyFilter(); else if(['wrong','fav','builder','guide'].includes(view)) render(); else if(view==='history'){ HIST_UI.q=$('#globalSearch').value; renderHistory(); } else if(view==='home'){ mode='browse'; customTitle='搜索结果'; nav('practice'); } });
 $('#themeBtn').onclick=()=>{ theme=theme==='dark'?'light':'dark'; applyTheme(); try{localStorage.setItem('rk_bank_theme',theme);}catch(e){} };
 $('#fontBtn').onclick=()=>{ fs=fs>=20?14:fs+1; applyFs(); try{localStorage.setItem('rk_bank_fs',fs);}catch(e){} };
 document.addEventListener('keydown',e=>{
