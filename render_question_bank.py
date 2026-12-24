@@ -160,10 +160,12 @@ button{cursor:pointer}
 .analysis{margin-top:10px;padding:10px 13px;background:var(--surface-2);border-radius:8px;color:var(--text-soft);white-space:pre-wrap;font-size:13px;line-height:1.75}
 textarea{width:100%;min-height:110px;border:1px solid var(--border);background:var(--surface-2);border-radius:8px;padding:10px 12px;resize:vertical;outline:none;font-size:13px}
 textarea:focus{border-color:var(--accent);background:var(--surface)}
-.q-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
-.q-jump{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;min-width:210px}
-.q-jump input{width:76px;height:36px;text-align:center;border:1px solid var(--border);border-radius:7px;background:var(--surface-2);color:var(--text);font-size:14px;outline:none}
+.q-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
+.q-nav>button{flex:0 0 auto;white-space:nowrap}
+.q-jump{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;min-width:0}
+.q-jump input{width:64px;height:34px;text-align:center;border:1px solid var(--border);border-radius:7px;background:var(--surface-2);color:var(--text);font-size:14px;outline:none}
 .q-jump input:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.q-jump .btn{padding:5px 10px;font-size:12px;white-space:nowrap}
 .q-image{max-width:100%;height:auto;display:block;margin:10px auto;cursor:zoom-in;border-radius:6px}
 .img-failed{display:inline-block;padding:5px 8px;border:1px dashed var(--border);border-radius:5px;color:var(--muted);font-size:12px}
 .img-failed a{color:var(--accent)}
@@ -334,8 +336,12 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
   .q-stem{font-size:1em;line-height:1.7}
   .opt{padding:10px 11px;font-size:14px;gap:8px}
   .q-actions{gap:6px}
-  .q-nav{gap:6px;flex-wrap:wrap}
-  .q-nav .btn{padding:8px 12px}
+  /* 手机端：上一题/下一题均分一行，跳转独占一行，避免三按钮挤成乱行 */
+  .q-nav{gap:8px;flex-wrap:wrap}
+  .q-nav>button{flex:1 1 calc(50% - 4px);min-width:0;padding:9px 8px;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+  .q-jump{order:3;flex:0 0 100%;min-width:0;justify-content:center;gap:6px;border-top:1px dashed var(--border);padding-top:10px}
+  .q-jump input{width:64px;height:34px;font-size:16px}
+  .q-jump .btn{padding:6px 14px;font-size:13px}
   .result,.analysis{padding:10px 11px}
   .jump{width:34px;height:32px;font-size:12px}
   .fc-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
