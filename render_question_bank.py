@@ -467,6 +467,7 @@ function normalizeST(s){
     delTombstones: (s.delTombstones&&typeof s.delTombstones==='object'&&!Array.isArray(s.delTombstones))?s.delTombstones:{},
     papers: Array.isArray(s.papers)?s.papers:[],
     examHistory: Array.isArray(s.examHistory)?s.examHistory:[],
+    session: (s.session&&typeof s.session==='object'&&!Array.isArray(s.session))?s.session:null,
     clearedAt: Number(s.clearedAt)||0,
     updatedAt: Number(s.updatedAt)||0,
     deviceId: String(s.deviceId||''),
@@ -484,7 +485,8 @@ function snapshotST(){
   return {
     answers: JSON.stringify(ST.answers||{}), fav: JSON.stringify(ST.fav||{}),
     rating: JSON.stringify(ST.rating||{}), mastered: JSON.stringify(ST.mastered||{}),
-    papers: JSON.stringify(ST.papers||[]), examHistory: JSON.stringify(ST.examHistory||[])
+    papers: JSON.stringify(ST.papers||[]), examHistory: JSON.stringify(ST.examHistory||[]),
+    session: JSON.stringify(ST.session||null)
   };
 }
 /* 每次 save() 自动为发生变化的题目/字段打时间戳，供跨设备 updated_at 合并使用 */
@@ -499,7 +501,7 @@ function stampChanges(now){
     ST.stamps[g]=ST.stamps[g]||{};
     keys.forEach(k=>{ if(JSON.stringify(a[k])!==JSON.stringify(b[k])) ST.stamps[g][k]=now; });
   });
-  ['papers','examHistory'].forEach(g=>{ if(ST_SNAPSHOT[g]!==snap[g]) ST.stamps['list_'+g]=now; });
+  ['papers','examHistory','session'].forEach(g=>{ if(ST_SNAPSHOT[g]!==snap[g]) ST.stamps['list_'+g]=now; });
   ST_SNAPSHOT=snap;
 }
 function save(opt){
@@ -623,7 +625,7 @@ function scheduleHISTWrite(){
 }
 /* ---------- Supabase 账号同步 · 离线本地兜底 · 按 updated_at 字段级合并 ---------- */
 const SYNC_CFG_KEY='rk_sync_cfg', SYNC_AUTH_KEY='rk_sync_auth';
-let SYNC={busy:false,pending:false,lastAt:0,lastErr:'',timer:null};
+let SYNC={busy:false,pending:false,lastAt:0,lastErr:'',timer:null,remoteSessionNewer:false};
 let SYNC_UI={open:false,mode:'login',email:'',password:'',url:'',anonKey:'',msg:'',msgType:''};
 class SyncError extends Error{ constructor(msg,status){ super(msg); this.status=status||0; this.name='SyncError'; } }
 function stableJSON(v){
@@ -631,16 +633,33 @@ function stableJSON(v){
   if(Array.isArray(v)) return '['+v.map(stableJSON).join(',')+']';
   return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stableJSON(v[k])).join(',')+'}';
 }
+function syncPresetCfg(){
+  const p=window.RK_SYNC_CONFIG||{};
+  return p.url?{url:String(p.url||'').trim().replace(/\/+$/,''),anonKey:String(p.anonKey||'').trim()}:null;
+}
 function syncCfg(){
-  let c={url:'',anonKey:''};
-  if(window.RK_SYNC_CONFIG&&window.RK_SYNC_CONFIG.url) c={url:String(window.RK_SYNC_CONFIG.url||'').trim(),anonKey:String(window.RK_SYNC_CONFIG.anonKey||'').trim()};
-  try{ const s=JSON.parse(localStorage.getItem(SYNC_CFG_KEY)||'null'); if(s&&s.url) c={url:String(s.url||'').trim(),anonKey:String(s.anonKey||'').trim()}; }catch(e){}
+  const preset=syncPresetCfg();
+  let c=preset?{url:preset.url,anonKey:preset.anonKey}:{url:'',anonKey:''};
+  try{
+    const s=JSON.parse(localStorage.getItem(SYNC_CFG_KEY)||'null');
+    // 部署方预置配置优先；仅当用户通过弹窗明确手动保存（manual=true）时才覆盖预置，
+    // 避免此前填错 URL 的旧本地配置持续干扰连接。
+    if(s&&s.url&&(!preset||s.manual===true)) c={url:String(s.url||'').trim(),anonKey:String(s.anonKey||'').trim()};
+  }catch(e){}
   return {url:c.url.replace(/\/+$/,''),anonKey:c.anonKey};
 }
-function setSyncCfg(url,key){
-  const o={url:String(url||'').trim().replace(/\/+$/,''),anonKey:String(key||'').trim()};
+function setSyncCfg(url,key,manual){
+  const o={url:String(url||'').trim().replace(/\/+$/,''),anonKey:String(key||'').trim(),manual:manual===true};
   try{ localStorage.setItem(SYNC_CFG_KEY,JSON.stringify(o)); }catch(e){}
   return o;
+}
+function resetSyncCfgToPreset(){
+  const p=syncPresetCfg();
+  if(!p) return {ok:false,msg:'当前版本未预置 Supabase 配置'};
+  localStorage.removeItem(SYNC_CFG_KEY);
+  SYNC_UI.url=p.url; SYNC_UI.anonKey=p.anonKey; SYNC_UI.msg='✅ 已恢复预置配置'; SYNC_UI.msgType='ok';
+  renderSyncModal();
+  return {ok:true,msg:'已恢复预置配置'};
 }
 function syncAuth(){ try{ return JSON.parse(sessionStorage.getItem(SYNC_AUTH_KEY)||'null'); }catch(e){ return null; } }
 function setSyncAuth(a){ try{ if(a) sessionStorage.setItem(SYNC_AUTH_KEY,JSON.stringify(a)); else sessionStorage.removeItem(SYNC_AUTH_KEY); }catch(e){} }
@@ -729,6 +748,8 @@ function syncFriendlyError(e){
   if(/Email not confirmed/i.test(raw)) return '请先到邮箱点击验证链接，再回来登录。';
   if(/Could not find the table|relation .* does not exist|42P01/i.test(raw))
     return '云端尚未创建 study_records 表：请在 Supabase Dashboard → SQL Editor 执行仓库中的 supabase/migrations/001_study_records.sql，然后重试同步。';
+  if(/42501|permission denied for table/i.test(raw))
+    return '数据表权限不足：需先登录同步账号后才可读写 study_records；若已登录仍报此错，请在 Supabase SQL Editor 重新执行 supabase/migrations/001_study_records.sql（含 RLS 策略）。';
   if(/Invalid API key|JWT|row-level security|permission denied/i.test(raw))
     return '密钥或权限不正确：请确认填写的是 Project URL 与 anon / publishable key（非 service_role），并已在 SQL Editor 执行建表脚本。';
   return raw;
@@ -807,6 +828,11 @@ function mergeStates(local,remote){
     arr.sort((a,b)=>g==='examHistory'?String(b.at||'').localeCompare(String(a.at||'')):Number(b.at||b.createdAt||0)-Number(a.at||a.createdAt||0));
     out[g]=arr.slice(0,100);
   });
+  // 练习进度（断点续练）：按 session.updatedAt 取较新者；清除进度也记录为带时间戳的 session，
+  // 避免旧设备再次同步时把已清除的进度带回。
+  const ls=L.session, rs=R.session;
+  const lt=Number(ls&&ls.updatedAt)||0, rt=Number(rs&&rs.updatedAt)||0;
+  out.session = rt>lt ? rs : (lt>rt ? ls : (ls||rs));
   out.stamps=stamps;
   out.deviceId=L.deviceId||R.deviceId||('dev-'+Math.random().toString(36).slice(2,10));
   out.termHighlight=L.termHighlight;   // 主题/字号等本机偏好不跨设备覆盖学习记录
@@ -830,9 +856,12 @@ async function syncNow(opts){
   if(!syncLoggedIn()){ SYNC.pending=true; updateSyncBadge(); return {ok:false,reason:'请先登录同步账号'}; }
   SYNC.busy=true; updateSyncBadge();
   try{
+    if(view==='practice') saveSession();   // 合并前先把本机内存中的练习断点落到 ST.session
     const a=syncAuth(), uid=a.user.id;
+    const localSessAt=Number((ST.session&&ST.session.updatedAt)||0);
     const rows=await sbRequest('/rest/v1/study_records?user_id=eq.'+encodeURIComponent(uid)+'&select=state,rev,updated_at',{auth:true});
     const remote=(rows&&rows[0])||null;
+    const remoteSessAt=Number((remote&&remote.state&&remote.state.session&&remote.state.session.updatedAt)||0);
     const merged=mergeStates(ST,remote?remote.state:null);
     const next=merged.state;
     const remoteChanged=remote&&stateFingerprint(remote.state)!==stateFingerprint(next);
@@ -844,9 +873,15 @@ async function syncNow(opts){
       });
     }
     ST=next; ST_SNAPSHOT=snapshotST();
+    // 云端练习断点较新：非练习页直接载入内存以便首页「继续练习」显示最新进度；
+    // 练习页中不打断当前作答，改为提示用户一键接续。
+    const cloudSessNewer=remoteSessAt>localSessAt && !!(next.session&&next.session.queue&&next.session.queue.length);
+    SYNC.remoteSessionNewer=cloudSessNewer;
+    if(cloudSessNewer&&view!=='practice') applySessionToMemory(next.session);
     SYNC.pending=false; SYNC.lastAt=Date.now(); SYNC.lastErr='';
     save({skipSync:true});
-    return {ok:true,added:merged.added,changed:!remote||merged.changed||remoteChanged};
+    if(view!=='practice'||cloudSessNewer) render();   // 云端断点较新时立即刷新练习页提示条
+    return {ok:true,added:merged.added,changed:!remote||merged.changed||remoteChanged,sessionSynced:!cloudSessNewer};
   }catch(e){
     SYNC.pending=true; SYNC.lastErr=syncFriendlyError(e);
     if(e.status===401) setSyncAuth(null);
@@ -871,10 +906,10 @@ function updateSyncBadge(){
   const dot=document.getElementById('syncDot'), btn=document.getElementById('syncBtn');
   if(!dot||!btn) return;
   let cls='', title='';
-  if(SYNC.busy){ cls='busy'; title='正在同步学习记录…'; }
-  else if(!syncConfigured()||!syncLoggedIn()){ cls='off'; title='未登录同步账号（学习记录已保存在本机）'; }
-  else if(!navigator.onLine){ cls='warn'; title='离线中：作答已存本地，联网后自动补同步'; }
-  else if(SYNC.pending){ cls='warn'; title='有本地记录待同步，稍后自动补同步'; }
+  if(SYNC.busy){ cls='busy'; title='正在同步学习记录与练习进度…'; }
+  else if(!syncConfigured()||!syncLoggedIn()){ cls='off'; title='未登录同步账号（学习记录与练习进度已保存在本机）'; }
+  else if(!navigator.onLine){ cls='warn'; title='离线中：作答与进度已存本地，联网后自动补同步'; }
+  else if(SYNC.pending){ cls='warn'; title='有本地记录/练习进度待同步，稍后自动补同步'; }
   else { cls='ok'; title='已同步 · '+new Date(SYNC.lastAt).toLocaleTimeString('zh-CN',{hour12:false}); }
   dot.className='sync-dot '+cls; btn.title=title;
   const lbl=document.getElementById('syncBtnText');
@@ -905,9 +940,11 @@ function syncStatusHTML(){
   else if(!navigator.onLine){ cls='warn'; text='离线中 · 联网后自动补同步'; }
   else if(SYNC.pending){ cls='warn'; text='有本地记录待同步'; }
   else { cls='ok'; text='已同步 · '+(SYNC.lastAt?new Date(SYNC.lastAt).toLocaleString('zh-CN',{hour12:false}):'刚刚'); }
+  const sess=(ST.session&&!ST.session.cleared&&ST.session.queue&&ST.session.queue.length)
+    ?' · 断点：'+esc(ST.session.title||'未命名练习')+' '+((ST.session.qi||0)+1)+'/'+ST.session.queue.length+' 题':'';
   return '<div class="sync-status"><span class="sync-dot '+cls+'"></span><b>'+text+'</b>'+
     (a&&a.user&&a.user.email?'<span class="muted">'+esc(a.user.email)+'</span>':'')+
-    '<span class="muted" style="margin-left:auto">本机 '+Object.keys(ST.answers).length+' 题答题记录 · '+subjHistCount()+' 次主观题作答</span></div>';
+    '<span class="muted" style="margin-left:auto">本机 '+Object.keys(ST.answers).length+' 题答题记录 · '+subjHistCount()+' 次主观题作答'+sess+'</span></div>';
 }
 function renderSyncModal(){
   if(!SYNC_UI.open) return;
@@ -918,8 +955,9 @@ function renderSyncModal(){
     '<label class="sync-field">anon public key<input id="syncKey" placeholder="eyJhbGciOi..." value="'+esc(SYNC_UI.anonKey||cfg.anonKey)+'"></label>'+
     '<div class="quick"><button class="btn ghost sm" onclick="saveSyncCfgFromUI()">保存配置</button>'+
     '<button class="btn ghost sm" onclick="syncTestBtn()">🔌 测试连接</button>'+
+    (syncPresetCfg()?'<button class="btn ghost sm" onclick="resetSyncCfgToPreset()">↺ 恢复预置配置</button>':'')+
     '<button class="btn ghost sm" onclick="window.open(\'https://supabase.com/dashboard\',\'_blank\')">打开 Supabase 控制台</button></div>'+
-    '<div class="muted" style="margin-top:8px">仅填写公开的 URL 与 anon key（由数据库 RLS 保证按 user_id 隔离），<b>严禁填写 service_role key</b>；配置只保存在本机，也可由部署方预置到 assets/sync-config.js。</div></div>';
+    '<div class="muted" style="margin-top:8px">仅填写公开的 Project URL 与 anon / publishable key（如 <code>https://xxxx.supabase.co</code>，由 RLS 保证按 user_id 隔离），<b>严禁填写 postgresql:// 数据库连接串或 service_role key</b>；配置保存在本机，也可由部署方预置到 assets/sync-config.js。</div></div>';
   const authHTML=logged
     ? '<div class="sync-pane"><h3>② 同步账号</h3>'+
       '<div class="notice" style="margin:0 0 10px">当前账号：<b>'+esc(auth.user.email||auth.user.id)+'</b></div>'+
@@ -949,14 +987,14 @@ function renderSyncModal(){
 }
 function saveSyncCfgFromUI(){
   collectSyncInputs();
-  const c=setSyncCfg(SYNC_UI.url,SYNC_UI.anonKey);
+  const c=setSyncCfg(SYNC_UI.url,SYNC_UI.anonKey,true);
   SYNC_UI.msg=(c.url&&c.anonKey)?'✅ Supabase 配置已保存到本机':'⚠️ 请填写完整的项目 URL 与 anon key';
   SYNC_UI.msgType=(c.url&&c.anonKey)?'ok':'warn';
   renderSyncModal();
 }
 async function syncLoginSubmit(){
   collectSyncInputs();
-  const c=setSyncCfg(SYNC_UI.url,SYNC_UI.anonKey);
+  const c=setSyncCfg(SYNC_UI.url,SYNC_UI.anonKey,true);
   SYNC_UI.url=c.url; SYNC_UI.anonKey=c.anonKey;
   SYNC_UI.msg='正在连接并合并学习记录…'; SYNC_UI.msgType='';
   renderSyncModal();
@@ -1035,13 +1073,17 @@ function renderHome(){
     stat(QS.length,'可判分题库')+stat(QS.filter(q=>q.source==='历年真题').length,'历年真题')+
     stat(BANK.stats.bySource['自编拓展·2026新趋势']+BANK.stats.bySource['自编拓展·AI新技术']+BANK.stats.bySource['自编拓展·精细考点'],'专项自编题')+
     stat(s.done,'已练习')+stat(s.rate+'%','正确率')+stat(s.wrong,'待攻克错题')+'</div>';
-  if(ST.session&&ST.session.queue&&ST.session.queue.length){
+  if(ST.session&&!ST.session.cleared&&ST.session.queue&&ST.session.queue.length){
     const ss=ST.session, doneIn=ss.queue.filter(id=>ST.answers[id]&&ST.answers[id].done).length;
+    const cur=Math.min((ss.qi||0)+1,ss.queue.length), pct=Math.round(cur/ss.queue.length*100);
+    const fromOther=ss.deviceId&&ss.deviceId!==ST.deviceId;
     h+='<div class="card" style="border-color:var(--accent);background:var(--accent-soft)"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">'+
       '<div><b>💾 继续上次练习</b> <span class="tag blue">'+esc(ss.title||'未命名练习')+'</span> '+
-      '<span class="muted">上次停在 第 '+((ss.qi||0)+1)+' / '+ss.queue.length+' 题 · 已答 '+doneIn+' 题 · '+new Date(ss.updatedAt||Date.now()).toLocaleString()+'</span></div>'+
+      (fromOther?'<span class="tag green">☁ 来自另一台设备</span>':'<span class="tag">本机</span>')+
+      '<div class="muted" style="margin-top:4px">停在 第 '+cur+' / '+ss.queue.length+' 题 · 本卷已答 '+doneIn+' 题 · '+new Date(ss.updatedAt||Date.now()).toLocaleString('zh-CN',{hour12:false})+'</div></div>'+
       '<div class="quick"><button class="btn" onclick="resumeSession()">▶ 从这里继续</button>'+
-      '<button class="btn ghost sm" onclick="delete ST.session;save();render()">清除进度</button></div></div></div>';
+      '<button class="btn ghost sm" onclick="clearSession()">清除进度</button></div></div>'+
+      '<div class="prog-line" style="margin-top:10px"><i style="width:'+pct+'%"></i></div></div>';
   }
   h+='<div class="card"><h2>📌 2026 教材改版与考情提示 <span class="tag blue">'+f.updated+'</span></h2>'+
     '<div class="notice"><b>现行教材：</b>'+esc(f.textbook)+'</div>'+
@@ -1288,6 +1330,7 @@ function applyFilter(){
   }
   const sig=filterSig();
   if(view==='practice' && sig!==F_SIG){
+    SYNC.remoteSessionNewer=false;
     F_SIG=sig; queue=list.map(q=>q.id); qi=0; draft={}; redoIds=new Set(); mode='browse'; customTitle='筛选练习';
     renderPractice();
   }
@@ -1295,6 +1338,7 @@ function applyFilter(){
 
 /* ---------- practice ---------- */
 function setQueue(ids,title,m,isRedo){
+  SYNC.remoteSessionNewer=false;
   queue=ids.filter(id=>QM[id]); qi=0; mode=m||'custom'; customTitle=title||'自定义练习'; draft={}; revealed={};
   redoIds=new Set(isRedo?queue:[]);
   F=blankF();
@@ -1340,27 +1384,60 @@ function renderPractice(){
   const q=QM[queue[qi]];
   const doneIn=queue.filter(id=>ST.answers[id]&&ST.answers[id].done).length;
   const pct=Math.round((qi+1)/queue.length*100);
+  const syncTag=(syncConfigured()&&syncLoggedIn())
+    ?(SYNC.pending?'<span class="tag amber">☁ 进度待同步</span>':'<span class="tag green">☁ 进度已跨设备同步</span>')
+    :'<span class="tag blue">💾 进度已存本机</span>';
   let h='<div class="card"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center">'+
     '<div><b>'+esc(customTitle||'自由练习')+'</b> <span class="muted">第 '+(qi+1)+' / '+queue.length+' 题 · '+(redoIds.size?'待重做 '+redoIds.size+' 题':'本轮已答 '+doneIn+' 题')+'</span> '+
-    (redoIds.size?'<span class="tag amber">🔒 重做模式 · 不显示上次答案</span>':'')+' <span class="tag green">💾 进度已自动保存</span></div>'+
+    (redoIds.size?'<span class="tag amber">🔒 重做模式 · 不显示上次答案</span>':'')+' '+syncTag+'</div>'+
     '<div style="display:flex;gap:6px"><button class="btn ghost sm" onclick="gotoQ(0)">↺ 回到第1题</button>'+
     '<button class="btn ghost sm" onclick="shuffleQueue()">🔀 打乱顺序</button>'+
     '<button class="btn ghost sm" onclick="printPaper()">🖨 打印本卷</button></div></div>'+
     '<div class="prog-line"><i style="width:'+pct+'%"></i></div>'+
+    (SYNC.remoteSessionNewer&&ST.session&&ST.session.queue&&ST.session.queue.length
+      ?'<div class="notice warn" style="margin:10px 0"><b>☁ 云端有更新的练习进度</b>：'+esc(ST.session.title||'未命名练习')+
+       ' 第 '+((ST.session.qi||0)+1)+' / '+ST.session.queue.length+' 题'+
+       '<div class="quick" style="margin-top:8px"><button class="btn sm" onclick="resumeSession()">接续云端进度</button>'+
+       '<button class="btn ghost sm" onclick="keepLocalSession()">保留本机进度</button></div></div>':'')+
     renderQuestion(q)+qNav()+'</div>';
   $('#main').innerHTML=h;
 }
 function saveSession(){
-  if(view!=='practice'||!queue.length) return;
-  ST.session={mode,title:customTitle,queue,qi,draft,redoIds:[...redoIds],filters:JSON.parse(JSON.stringify(F)),updatedAt:Date.now()};
+  if(view!=='practice'||!queue.length||SYNC.remoteSessionNewer) return;
+  const next={mode,title:customTitle,queue,qi,draft,redoIds:[...redoIds],
+    filters:JSON.parse(JSON.stringify(F)),deviceId:ST.deviceId};
+  const cur=ST.session||{};
+  // 仅有实际变化时才刷新 updatedAt，避免页面重绘把旧断点误标为「本机最新」而覆盖另一台设备
+  if(!cur.cleared && cur.mode===next.mode && cur.title===next.title && cur.qi===next.qi &&
+     JSON.stringify(cur.queue)===JSON.stringify(next.queue) &&
+     JSON.stringify(cur.draft)===JSON.stringify(next.draft) &&
+     JSON.stringify(cur.redoIds)===JSON.stringify(next.redoIds) &&
+     JSON.stringify(cur.filters)===JSON.stringify(next.filters)) return;
+  ST.session=Object.assign(next,{updatedAt:Date.now()});
   save();
+}
+function applySessionToMemory(s){
+  if(!s||!s.queue||!s.queue.length) return false;
+  mode=s.mode||'browse'; customTitle=s.title||'上次练习';
+  queue=s.queue.filter(id=>QM[id]); qi=Math.max(0,Math.min(s.qi||0,queue.length-1));
+  draft=s.draft||{}; redoIds=new Set(s.redoIds||[]);
+  F=blankF(s.filters||{});
+  F_SIG=filterSig();
+  return true;
 }
 function resumeSession(){
   const s=ST.session; if(!s||!s.queue||!s.queue.length){ alert('没有可恢复的练习进度'); return; }
-  mode=s.mode||'browse'; customTitle=s.title||'上次练习'; queue=s.queue.filter(id=>QM[id]); qi=Math.max(0,Math.min(s.qi||0,queue.length-1));
-  draft=s.draft||{}; redoIds=new Set(s.redoIds||[]); if(s.filters) F=Object.assign(F,s.filters);
-  F_SIG=filterSig();
+  if(!applySessionToMemory(s)){ alert('保存的练习题目已不可用，请重新开始练习'); return; }
+  SYNC.remoteSessionNewer=false;
   window._resuming=true; view='practice'; render(); window._resuming=false; window.scrollTo({top:0});
+}
+function keepLocalSession(){
+  SYNC.remoteSessionNewer=false; view='practice'; saveSession(); render();
+}
+function clearSession(){
+  ST.session={cleared:true,updatedAt:Date.now(),deviceId:ST.deviceId};
+  queue=[]; qi=0; mode='browse'; customTitle=''; draft={}; redoIds=new Set();
+  SYNC.remoteSessionNewer=false; view='home'; save(); render();
 }
 function qNav(){
   return '<div class="q-nav"><button class="btn ghost" '+(qi<=0?'disabled':'')+' onclick="gotoQ('+(qi-1)+')">← 上一题</button>'+
@@ -2354,20 +2431,27 @@ def build_web(data, app_js):
     (assets / "materials.json").write_text(mat_s, encoding="utf-8")
     m = re.search(r'<script id="app-js">(.*?)</script>', HTML, re.S)
     shell = HTML.replace("__DATA__", "").replace(m.group(0), WEB_LOADER.replace("__VER__", ver))
-    # 若部署方在本地放置了 assets/sync-config.js（不入仓库），仅在拆包版内联预置 Supabase 公开配置
+    # 若部署方在本地放置了 assets/sync-config.js（不入仓库），仅内联到本机 index.html，
+    # 公开的 docs/index.html 保持无预置配置，避免本机配置进入公开仓库。
+    public_shell = shell
     cfg_file = assets / "sync-config.js"
     if cfg_file.exists():
         cfg_js = cfg_file.read_text(encoding="utf-8")
         shell = shell.replace("</head>", "<script>\n" + cfg_js + "\n</script>\n</head>", 1)
     (ROOT / "index.html").write_text(shell, encoding="utf-8")
     WEB_DIR.mkdir(parents=True, exist_ok=True)
-    (WEB_DIR / "index.html").write_text(shell, encoding="utf-8")
+    (WEB_DIR / "index.html").write_text(public_shell, encoding="utf-8")
     (WEB_DIR / ".nojekyll").write_text("", encoding="utf-8")
     # docs/ 同步一份 assets，供 Actions 工作流部署
     docs_assets = WEB_DIR / "assets"
     if docs_assets.resolve() != assets.resolve():
         # 只增量同步，避免删除整个资源目录导致部署中断或触发批量删除保护。
-        shutil.copytree(assets, docs_assets, dirs_exist_ok=True)
+        # 本机预置的 sync-config.js 不进入公开仓库 docs/，仅内联到本机 index.html。
+        shutil.copytree(assets, docs_assets, dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns("sync-config.js"))
+        stray = docs_assets / "sync-config.js"
+        if stray.exists():
+            stray.unlink()
     return ver, len(core_s), len(mat_s)
 
 

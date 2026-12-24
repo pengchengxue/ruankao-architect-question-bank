@@ -393,6 +393,16 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
   #printArea .po{padding-left:22px;font-size:13px}
 }
 </style>
+<script>
+/* 本机预置的 Supabase 公开配置（已加入 .gitignore，不进入公开仓库）
+ * 仅含 Project URL 与 publishable/anon key，受数据库 RLS 保护。
+ */
+window.RK_SYNC_CONFIG = {
+  url: 'https://cvlzcdzymggxiyxgxwjh.supabase.co',
+  anonKey: 'sb_publishable_pvZZsLbtSFKE4zSO24G5eA_UDaIM1tw'
+};
+
+</script>
 </head>
 <body>
 <header class="topbar">
@@ -428,7 +438,7 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
 (function(){
   /* 仓库根目录 index.html 是网页版壳；本地 file:// 直接打开时自动跳到单文件离线版 */
   if(location.protocol==='file:'){ location.replace('软考架构师刷题题库.html'); return; }
-  var VER='586b3e74';
+  var VER='2168027e';
   function el(id){ return document.getElementById(id); }
   function msg(t){ var e=el('mLoadMsg'); if(e) e.textContent=t; }
   function pct(p){ var b=el('mLoadBar'); if(b) b.style.width=Math.max(0,Math.min(100,p*100)).toFixed(1)+'%'; }
