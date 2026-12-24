@@ -877,7 +877,8 @@ async function syncNow(opts){
     // 练习页中不打断当前作答，改为提示用户一键接续。
     const cloudSessNewer=remoteSessAt>localSessAt && !!(next.session&&next.session.queue&&next.session.queue.length);
     SYNC.remoteSessionNewer=cloudSessNewer;
-    if(cloudSessNewer&&view!=='practice') applySessionToMemory(next.session);
+    // 非练习页已直接接受云端断点，冲突标记应立即清除，否则后续新进度会被 saveSession 跳过
+    if(cloudSessNewer&&view!=='practice'&&applySessionToMemory(next.session)) SYNC.remoteSessionNewer=false;
     SYNC.pending=false; SYNC.lastAt=Date.now(); SYNC.lastErr='';
     save({skipSync:true});
     if(view!=='practice'||cloudSessNewer) render();   // 云端断点较新时立即刷新练习页提示条
