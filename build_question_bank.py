@@ -470,6 +470,93 @@ TOPIC_ADVICE = {
 }
 
 
+def _dk_norm(s):
+    """与 build_desktop_bank.norm 一致的去噪，用于桌面题库与现有题的重复匹配。"""
+    s = re.sub(r"<[^>]+>", "", str(s or ""))
+    s = re.sub(r"【共用题干[^】]*】", "", s)
+    for t in ("（请作答此空）", "(请作答此空)", "（本题）", "(本题)",
+              "（____）", "(____)", "（  ）", "（ ）", "[图示/表格，见原题]", "[原题含图]"):
+        s = s.replace(t, "")
+    s = re.sub(r"[（(]\s*\d+\s*[）)]", "", s)
+    s = re.sub(r"\s+", "", s)
+    s = re.sub(r"[，。、；：？！,.;:?!\-—\[\]【】()（）\"“”‘’'/\\~～·]", "", s)
+    return s
+
+
+def _dk_grams(s, n=3):
+    s = _dk_norm(s)
+    return {s[i:i + n] for i in range(len(s) - n + 1)}
+
+
+def apply_desktop_override(uniq):
+    """以用户本地文件夹导出的题库为准：重复的覆盖，其余全量补充。
+
+    - 仅对客观题做一对一高相似（>=0.85）覆盖，避免把「同一共用题干的不同空」错配；
+    - 覆盖保留原 id / source / year / exam / 章节映射，维持试卷 ids 与本机进度不失效；
+    - 案例/论文分问题与库内整题粒度不同，不覆盖整题，一律作为新题入库；
+    - 覆盖后清除 answerPending / analysisSource（本地文件夹已有明确答案与原题库解析）。
+    """
+    p = ROOT / "专项_桌面题库.json"
+    if not p.exists():
+        return {"total": 0, "matched": 0, "added": 0}
+    desktop = json.loads(p.read_text(encoding="utf-8"))
+    obj_bank = [b for b in uniq if b["type"] == "single"]
+    inv = defaultdict(set)
+    gs, gos = {}, {}
+    for pos, b in enumerate(obj_bank):
+        g = _dk_grams(b["stem"])
+        gs[pos] = g
+        gos[pos] = _dk_grams(" ".join((b.get("options") or {}).values()))
+        for x in g:
+            inv[x].add(pos)
+
+    def sim(a, b):
+        return len(a & b) / min(len(a), len(b)) if a and b else 0
+
+    pairs = []
+    for di, d in enumerate(desktop):
+        if d["type"] != "single":
+            continue
+        g = _dk_grams(d["stem"])
+        go = _dk_grams(" ".join(d["options"].values()))
+        cand = Counter()
+        for x in g:
+            cand.update(inv.get(x, ()))
+        best, score = None, 0
+        for pos, _ in cand.most_common(30):
+            s = 0.7 * sim(g, gs[pos]) + 0.3 * sim(go, gos[pos])
+            if s > score:
+                score, best = s, pos
+        if score >= 0.85:
+            pairs.append((score, di, best))
+    pairs.sort(reverse=True)
+    used_b, used_d, match = set(), set(), {}
+    for s, di, bi in pairs:
+        if bi in used_b or di in used_d:
+            continue
+        used_b.add(bi)
+        used_d.add(di)
+        match[di] = bi
+
+    for di, bi in match.items():
+        d, b = desktop[di], obj_bank[bi]
+        for k in ("stem", "options", "answer", "analysis", "verified", "origin",
+                  "originQid", "originFile", "blankNo", "groupBlanks"):
+            b[k] = d[k]
+        b.pop("answerPending", None)
+        b.pop("analysisSource", None)
+        b["desktopOverride"] = True
+
+    added = 0
+    for di, d in enumerate(desktop):
+        if di in match:
+            continue
+        uniq.append(dict(d))
+        added += 1
+    return {"total": len(desktop), "matched": len(match), "added": added,
+            "file": p.name}
+
+
 def build_focus(questions):
     recent = {"2024上半年", "2024下半年", "2025上半年", "2025下半年"}
     tp_hist, tp_recent = Counter(), Counter()
@@ -554,7 +641,7 @@ def main():
     pattern_guide = {}
     extra_items = []
     for p in [EXTRA, *sorted(ROOT.glob("专项_*.json"))]:
-        if not p.exists() or p.name == "专项_AI辅助解析.json":
+        if not p.exists() or p.name in ("专项_AI辅助解析.json", "专项_桌面题库.json"):
             continue
         obj = json.loads(p.read_text(encoding="utf-8"))
         if isinstance(obj, dict):
@@ -570,7 +657,7 @@ def main():
     KNOWN_SOURCES = {"历年真题", "本地练习", "自编拓展·2026新趋势", "自编拓展·AI新技术",
                      "自编拓展·精细考点", "自编拓展·计算与薄弱章节", "自编拓展·设计模式",
                      "自编拓展·目录补缺", "本地模拟卷·希赛摸底", "本地案例模拟题",
-                     "公开免费资源整理·自编"}
+                     "公开免费资源整理·自编", "桌面题库·用户本地导出"}
     for q in extra_items:
             if q.get("source") not in KNOWN_SOURCES:
                 q["originDetail"] = q.get("source", "")
@@ -624,6 +711,21 @@ def main():
             x["analysis"] = item["analysis"]
             x["analysisSource"] = item["source"]
 
+    # 以用户本地文件夹题库为准：重复题覆盖、其余全量补入
+    desktop_stat = apply_desktop_override(uniq)
+    dq = json.loads((ROOT / "专项_桌面题库.json").read_text(encoding="utf-8")) if desktop_stat["total"] else []
+    want = {str(x["originQid"]) for x in dq}
+    got = {str(x["originQid"]) for x in uniq if x.get("originQid")}
+    assert want <= got, f"桌面题库漏题 {len(want - got)} 道: {sorted(want - got)[:10]}"
+    ids = [x["id"] for x in uniq]
+    dup = [k for k, v in Counter(ids).items() if v > 1]
+    if dup:
+        for k in dup[:3]:
+            print("DUP", k, [(x.get("source"), x.get("originQid"), x.get("desktopOverride")) for x in uniq if x["id"] == k])
+    assert not dup, f"题库存在重复 id {len(dup)} 个: {dup[:20]}"
+    desktop_stat["missing"] = len(want - got)
+    desktop_stat["uniqueQids"] = len(got)
+
     stats = {
         "total": len(uniq),
         "byType": dict(Counter(d["type"] for d in uniq)),
@@ -635,6 +737,7 @@ def main():
         "vmapSlugs": len(vmap),
         "vmapKeys": sum(len(v) for v in vmap.values()),
         "mapped": sum(1 for d in uniq if d["chapterNo"]),
+        "desktop": desktop_stat,
     }
     cfg_path = ROOT / "专项_模拟试卷.json"
     paper_cfg = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.exists() else {}

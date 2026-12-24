@@ -121,23 +121,16 @@ function examBar(){
   if(!EF) return '';
   return '<div class="exam-bar">'+
     '<div class="eb-ico">📅</div>'+
-    '<div class="eb-main"><div class="eb-line">2027 上半年考期预计：<b>'+esc(EF.dateLabel)+'</b> <span class="tag amber">推演值 · 非官方公布</span></div>'+
-      '<div class="eb-sub">'+esc(EF.window)+'</div></div>'+
-    '<div class="eb-cd"><div class="eb-num" id="ebDays">—</div><div class="eb-unit">天后开考（预计）</div>'+
-      '<div class="eb-clock" id="ebClock">—</div></div>'+
-    '<div class="eb-warn">⏳ 倒计时按 '+esc(EF.target.slice(0,16).replace('T',' '))+' 上午场推算；最终以人社部年度考试工作计划、中国计算机技术职业资格网上半年批次通告及准考证为准 · <a href="'+esc(EF.officialUrl)+'" target="_blank" rel="noopener noreferrer">官方主站 ↗</a></div>'+
+    '<div class="eb-main"><div class="eb-line">2027 上半年考期预计：<b>'+esc(EF.dateLabel)+'</b>　<a href="'+esc(EF.officialUrl)+'" target="_blank" rel="noopener noreferrer">官方主站 ↗</a></div></div>'+
+    '<div class="eb-cd"><div class="eb-num" id="ebDays">—</div><div class="eb-unit">天后开考（预计）</div></div>'+
   '</div>';
 }
 function updateExamCountdown(){
-  const EF=(BANK.guides||{}).examForecast, d=$('#ebDays'), c=$('#ebClock');
-  if(!EF||!d||!c) return;
+  const EF=(BANK.guides||{}).examForecast, d=$('#ebDays');
+  if(!EF||!d) return;
   let ms=new Date(EF.target).getTime()-Date.now();
   if(!isFinite(ms)) return;
-  if(ms<=0){ d.textContent='—'; c.textContent='预计考期已过，请核对官方最新安排'; return; }
-  const day=Math.floor(ms/86400000), r=ms-day*86400000;
-  const p=n=>String(n).padStart(2,'0');
-  d.textContent=day;
-  c.textContent='还剩 '+p(Math.floor(r/3600000))+' 时 '+p(Math.floor(r/60000)%60)+' 分 '+p(Math.floor(r/1000)%60)+' 秒';
+  d.textContent = ms<=0 ? '—' : Math.floor(ms/86400000);
 }
 
 /* ---------- 覆盖度自查（基于内嵌题库实时统计） ---------- */
@@ -1049,4 +1042,4 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'&&view==='practice'&&qi<queue.length-1) gotoQ(qi+1);
 });
 applyTheme(); applyFs(); render();
-updateExamCountdown(); setInterval(updateExamCountdown,1000);
+updateExamCountdown(); setInterval(updateExamCountdown,60000);

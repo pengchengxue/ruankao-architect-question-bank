@@ -84,12 +84,11 @@ button{cursor:pointer}
 .exam-bar .eb-ico{font-size:26px;line-height:1}
 .exam-bar .eb-main{flex:1;min-width:250px}
 .eb-line{font-size:14px;font-weight:600}
-.eb-sub{font-size:12px;color:var(--text-soft);margin-top:3px}
+.eb-line a{font-size:12px;font-weight:500;color:var(--accent-text);text-decoration:none}
+.eb-line a:hover{text-decoration:underline}
 .eb-cd{text-align:right;min-width:132px}
 .eb-num{font-size:30px;font-weight:800;color:var(--accent-text);font-variant-numeric:tabular-nums;line-height:1.1}
 .eb-unit{font-size:11px;color:var(--muted)}
-.eb-clock{font-size:12px;color:var(--text-soft);margin-top:3px;font-variant-numeric:tabular-nums}
-.eb-warn{flex-basis:100%;font-size:12px;color:var(--warn);border-top:1px dashed var(--border);padding-top:8px;margin-top:2px}
 .cov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0 14px}
 .cov-item{background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:10px 12px}
 .cov-item .n{font-size:19px;font-weight:700;color:var(--accent-text);font-variant-numeric:tabular-nums}
@@ -381,7 +380,7 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
 (function(){
   /* 仓库根目录 index.html 是网页版壳；本地 file:// 直接打开时自动跳到单文件离线版 */
   if(location.protocol==='file:'){ location.replace('软考架构师刷题题库.html'); return; }
-  var VER='0a790802';
+  var VER='8884829a';
   function el(id){ return document.getElementById(id); }
   function msg(t){ var e=el('mLoadMsg'); if(e) e.textContent=t; }
   function pct(p){ var b=el('mLoadBar'); if(b) b.style.width=Math.max(0,Math.min(100,p*100)).toFixed(1)+'%'; }
