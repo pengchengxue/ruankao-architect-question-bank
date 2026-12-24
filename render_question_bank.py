@@ -702,6 +702,7 @@ async function sbRequest(path,opt){
   for(let attempt=0;attempt<3;attempt++){
     try{ return await doFetch(); }
     catch(e){
+      if(!e.status||e.status===408) throw new SyncError(syncFriendlyError(e),e.status||0);
       if(e.status===401&&opt.auth&&attempt===0){
         if(await refreshSyncSession()){
           const a=syncAuth(); if(a) headers.Authorization='Bearer '+a.access_token;
@@ -710,11 +711,38 @@ async function sbRequest(path,opt){
         setSyncAuth(null);
         throw new SyncError('登录已过期，请重新登录',401);
       }
-      const retryable=!e.status||e.status>=500||e.status===408||e.status===429;
+      const retryable=e.status>=500||e.status===429;
       if(retryable&&attempt<2&&navigator.onLine){ await new Promise(r=>setTimeout(r,500*(attempt+1))); continue; }
-      throw e;
+      throw new SyncError(syncFriendlyError(e),e.status);
     }
   }
+}
+function syncFriendlyError(e){
+  const raw=String((e&&e.message)||e||'');
+  const url=syncCfg().url;
+  if(/Failed to fetch|NetworkError|Load failed|ERR_|Network request failed/i.test(raw))
+    return '无法连接到 Supabase（网络不可达、跨境链路阻断或浏览器 CORS 拦截）。请在系统浏览器直接打开 '+url+'/auth/v1/health 自测；若打不开，请切换网络或检查 Supabase 项目是否被暂停（7 天无活动会自动暂停，控制台点 Resume 恢复）。本机作答记录已安全保留。';
+  if(/timeout|abort|408/i.test(raw))
+    return '连接超时（国内访问 Supabase 常因跨境链路受阻），本机记录已保留，可稍后重试或切换网络。';
+  if(/Invalid login credentials|invalid_grant/i.test(raw)) return '邮箱或密码错误，或账号尚未完成邮箱验证。';
+  if(/User already registered/i.test(raw)) return '该邮箱已注册，请切换为「登录已有账号」。';
+  if(/Email not confirmed/i.test(raw)) return '请先到邮箱点击验证链接，再回来登录。';
+  if(/Could not find the table|relation .* does not exist|42P01/i.test(raw))
+    return '云端尚未创建 study_records 表：请在 Supabase Dashboard → SQL Editor 执行仓库中的 supabase/migrations/001_study_records.sql，然后重试同步。';
+  if(/Invalid API key|JWT|row-level security|permission denied/i.test(raw))
+    return '密钥或权限不正确：请确认填写的是 Project URL 与 anon / publishable key（非 service_role），并已在 SQL Editor 执行建表脚本。';
+  return raw;
+}
+async function syncTestConnection(){
+  if(!syncConfigured()) return {ok:false,msg:'请先填写 Project URL 与 anon public key'};
+  try{ await sbRequest('/auth/v1/health',{method:'GET'}); return {ok:true,msg:'连接正常：Supabase 服务可达且未暂停，可以登录同步。'}; }
+  catch(e){ return {ok:false,msg:syncFriendlyError(e)}; }
+}
+async function syncTestBtn(){
+  SYNC_UI.msg='正在检测 Supabase 连通性与 CORS…'; SYNC_UI.msgType=''; renderSyncModal();
+  const r=await syncTestConnection();
+  SYNC_UI.msg=(r.ok?'✅ ':'❌ ')+r.msg; SYNC_UI.msgType=r.ok?'ok':'err';
+  renderSyncModal();
 }
 /* 按 user_id + updated_at 字段级合并，绝不整包覆盖 */
 function mergeStates(local,remote){
@@ -820,7 +848,7 @@ async function syncNow(opts){
     save({skipSync:true});
     return {ok:true,added:merged.added,changed:!remote||merged.changed||remoteChanged};
   }catch(e){
-    SYNC.pending=true; SYNC.lastErr=e.message||String(e);
+    SYNC.pending=true; SYNC.lastErr=syncFriendlyError(e);
     if(e.status===401) setSyncAuth(null);
     return {ok:false,reason:SYNC.lastErr};
   }finally{ SYNC.busy=false; updateSyncBadge(); if(SYNC_UI.open) renderSyncModal(); }
@@ -889,6 +917,7 @@ function renderSyncModal(){
     '<label class="sync-field">Project URL<input id="syncUrl" placeholder="https://xxxx.supabase.co" value="'+esc(SYNC_UI.url||cfg.url)+'"></label>'+
     '<label class="sync-field">anon public key<input id="syncKey" placeholder="eyJhbGciOi..." value="'+esc(SYNC_UI.anonKey||cfg.anonKey)+'"></label>'+
     '<div class="quick"><button class="btn ghost sm" onclick="saveSyncCfgFromUI()">保存配置</button>'+
+    '<button class="btn ghost sm" onclick="syncTestBtn()">🔌 测试连接</button>'+
     '<button class="btn ghost sm" onclick="window.open(\'https://supabase.com/dashboard\',\'_blank\')">打开 Supabase 控制台</button></div>'+
     '<div class="muted" style="margin-top:8px">仅填写公开的 URL 与 anon key（由数据库 RLS 保证按 user_id 隔离），<b>严禁填写 service_role key</b>；配置只保存在本机，也可由部署方预置到 assets/sync-config.js。</div></div>';
   const authHTML=logged
@@ -937,7 +966,7 @@ async function syncLoginSubmit(){
     const pw=document.getElementById('syncPassword'); if(pw) pw.value='';
     SYNC_UI.msg=r.ok?('✅ 登录并同步成功：合并 '+r.added+' 条记录'):('⚠️ 已登录，但同步暂未成功：'+r.reason+'（本机记录已保留，联网后会自动补同步）');
     SYNC_UI.msgType=r.ok?'ok':'warn';
-  }catch(e){ SYNC_UI.msg='❌ '+(e.message||String(e)); SYNC_UI.msgType='err'; }
+  }catch(e){ SYNC_UI.msg='❌ '+syncFriendlyError(e); SYNC_UI.msgType='err'; }
   renderSyncModal();
 }
 async function syncNowBtn(){
