@@ -199,6 +199,8 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
 .subj-card b{display:block;font-size:14px;color:var(--text)}
 .subj-card.on b{color:var(--accent-text)}
 .subj-card span{display:block;font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+.roadmap-card{border:1.5px solid var(--border);background:var(--surface-2);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column}
+.roadmap-card .quick{margin-top:auto;padding-top:10px}
 
 /* diagram fill */
 .dg{border:1px solid var(--border);background:var(--surface-2);border-radius:10px;padding:14px 16px;margin:12px 0}
@@ -424,7 +426,8 @@ function applyFs(){ document.documentElement.style.setProperty('--fs',fs+'px'); 
 
 let view='home', queue=[], qi=0, mode='browse', customTitle='', draft={}, revealed={}, exam=null;
 let redoIds=new Set();
-let F={types:[],sources:[],topics:[],subTopics:[],chapters:[],years:[],onlyWrong:false,onlyFav:false,onlyUndone:false,onlyAnalysis:false};
+function blankF(extra){ return Object.assign({types:[],sources:[],topics:[],subTopics:[],chapters:[],years:[],subjects:[],originTypes:[],onlyWrong:false,onlyFav:false,onlyUndone:false,onlyAnalysis:false},extra||{}); }
+let F=blankF();
 
 function nav(v){
   view=v;
@@ -489,13 +492,9 @@ function renderHome(){
       '<button class="btn ghost" onclick="startQuick(\'fill\',42,\'图填空 / 精细考点\')">🖼 图填空 42 题</button>'+
       '<button class="btn ghost" onclick="startQuick(\'calc\',24,\'计算题专项\')">🧮 计算专项 24 题</button>'+
       '<button class="btn ghost" onclick="startQuick(\'ai\',51,\'AI 新技术专项\')">🤖 AI 新技术专项</button>'+
-      '<button class="btn ghost" onclick="startQuick(\'case\',20,\'案例分析专项\')">案例专项</button>'+
-      '<button class="btn ghost" onclick="startQuick(\'essay\',20,\'论文专项\')">论文专项</button>'+
-      '<button class="btn ghost" onclick="startQuick(\'trend\',24,\'2026 新趋势自编\')">🔥 2026 新趋势</button>'+
-      '<button class="btn ghost" onclick="startQuick(\'pattern\',45,\'设计模式 8 类考法\')">🧩 设计模式专项</button>'+
-      '<button class="btn ghost" onclick="startQuick(\'pdf\',51,\'机构与本地PDF易混考点\')">📚 机构/PDF 易混考点</button>'+
-      '<button class="btn ghost" onclick="nav(\'guide\')">🎓 案例技巧 / 论文模板</button>'+
     '</div></div>';
+  h+=subjectRoadmapCard();
+  h+=desktopIndexCard();
   h+=coverageCard();
   h+='<div class="card"><h2>🎯 重点知识点掌握分析 <span class="muted">基于 2016—2025 真题频次 + 近 3 年权重 + 2026 考情</span></h2>';
   const max=f.topicRanking[0].score;
@@ -516,6 +515,55 @@ function renderHome(){
   });
   h+='</div>';
   $('#main').innerHTML=h;
+}
+/* ---------- 备考顾问视角：按正式三科组织练习路径 ---------- */
+function subjectRoadmapCard(){
+  const n=s=>QS.filter(q=>q.examSubject===s).length;
+  const d=p=>QS.filter(q=>q.source==='桌面题库·用户本地导出·'+p).length;
+  const y=QS.filter(q=>q.source==='历年真题'&&q.examSubject==='综合知识').length;
+  const et=(BANK.guides&&BANK.guides.essayTopics||[]).length;
+  const cards=[
+    ['综合知识','comprehensive','机考 75 题 · 45 分合格 · 与案例连考共 240 分钟',
+      '先按教材 20 章刷客观题 → 桌面单选题专项巩固 → 75 题限时模考 → 错题回炉；含图题与计算题单独补短板。',
+      'blue','全量 '+n('综合知识')+' 题 · 桌面单选 '+d('单选')+' 题 · 历年真题 '+y+' 题',
+      [['进入综合知识练习','startSubject(\'综合知识\')','btn'],['桌面单选专项','startDesktop(\'单选\')','btn ghost'],['75 题限时模考','startExam()','btn ghost'],['按章节练','nav(\'practice\')','btn ghost']]],
+    ['案例分析','case','连考内建议 90 分钟 · 45 分合格 · 材料题 + 分问作答',
+      '先读「案例技巧」掌握模块三问采分法 → 练材料型/分问案例 → 对照参考答案自评 → 5 题限时演练，务必手写要点。',
+      'green','全量 '+n('案例分析')+' 题 · 桌面案例 '+d('案例')+' 题',
+      [['进入案例练习','startSubject(\'案例分析\')','btn'],['桌面案例专项','startDesktop(\'案例\')','btn ghost'],['案例限时 5 题','startQuickExam(\'案例分析\',5,90)','btn ghost'],['案例技巧','nav(\'guide\')','btn ghost']]],
+    ['论文','essay','下午 120 分钟 · 2000–2500 字 · 45 分合格',
+      '按高频论题先列 3–5 个理论过滤点 → 用在线草稿按模板手写摘要/项目背景/主体论述 → 对照真题与提纲自评。',
+      'amber','全量 '+n('论文')+' 题 · 桌面论文 '+d('论文')+' 题 · 高频论题 '+et+' 个',
+      [['进入论文练习','startSubject(\'论文\')','btn'],['桌面论文真题','startDesktop(\'论文\')','btn ghost'],['限时写 1 篇','startQuickExam(\'论文\',1,120)','btn ghost'],['论文模板与草稿','nav(\'guide\')','btn ghost']]]
+  ];
+  let h='<div class="card"><h2>🧭 软考高级三科备考路径 <span class="muted">按正式考试科目分科练习，不混卷</span></h2>'+
+    '<div class="notice">三科须同一次全部达到 45 分，单科成绩不保留。建议先「分科打基础 → 专项突破 → 三科限时模考 → 错题回炉」，案例与论文必须自己动手写。</div>'+
+    '<div class="subj-grid">';
+  cards.forEach(([label,key,meta,advice,cls,count,acts])=>{
+    h+='<div class="roadmap-card"><div><span class="tag '+cls+'">'+label+'</span></div>'+
+      '<div class="muted" style="font-size:12px;margin-top:8px">'+esc(meta)+'</div>'+
+      '<div style="font-size:12px;color:var(--accent-text);font-weight:600;margin-top:6px">'+esc(count)+'</div>'+
+      '<div class="muted" style="font-size:12px;line-height:1.7;margin-top:8px">'+esc(advice)+'</div>'+
+      '<div class="quick">'+acts.map(([t,fn,c])=>'<button class="'+c+' sm" onclick="'+fn+'">'+t+'</button>').join('')+'</div></div>';
+  });
+  return h+'</div></div>';
+}
+function desktopIndexCard(){
+  const types=[['单选题','综合知识'],['完形类单选题','综合知识'],['[材料型]问答题','案例分析'],['问答题','案例分析'],['论文题','论文']];
+  const cnt=t=>QS.filter(q=>q.originType===t).length;
+  const total=types.reduce((a,[t])=>a+cnt(t),0);
+  let h='<div class="card"><h2>🗂 桌面题库分科索引 <span class="muted">用户本地导出 '+total+' 题 · 按原始题型拆分，选择/案例/论文不再混在一起</span></h2>'+
+    '<div class="chips">'+types.map(([t,sub])=>'<button class="chip" onclick="startOriginType(\''+esc(t).replace(/'/g,"\\'")+'\')"><b>'+esc(t)+'</b> · '+cnt(t)+' 题 <span class="tag">'+sub+'</span></button>').join('')+'</div>'+
+    '<div class="muted" style="margin-top:8px">左侧筛选也支持「考试科目（三科）」「桌面原始题型」「来源（单选/案例/论文）」三级组合定位。</div></div>';
+  return h;
+}
+function startOriginType(t){ F=blankF({originTypes:[t]}); setQueue(shuffle(QS.filter(matchQ).map(q=>q.id)),'桌面原始题型：'+t,'custom'); }
+function startQuickExam(sub,count,duration){
+  const ids=shuffle(QS.filter(q=>q.examSubject===sub)).slice(0,count).map(q=>q.id);
+  if(!ids.length) return;
+  exam={paperId:'subject-'+sub,name:sub+' · 限时演练（'+ids.length+' 题）',kind:sub==='综合知识'?'comprehensive':(sub==='案例分析'?'case':'essay'),
+    ids,idx:0,ans:{},ratings:{},start:Date.now(),duration:duration*60,pass:sub==='综合知识'?45:0,submitted:false};
+  view='exam'; render(); window.scrollTo({top:0});
 }
 function stat(n,l){ return '<div class="stat"><div class="num">'+n+'</div><div class="lbl">'+l+'</div></div>'; }
 function cov(n,l){ return '<div class="cov-item"><div class="n">'+n+'</div><div class="l">'+esc(l)+'</div></div>'; }
@@ -612,7 +660,7 @@ function pendingCard(){
 function counts(key){ const c={}; QS.forEach(q=>{ const v=key==='year'?q.year:key==='chapterNo'?q.chapterNo:q[key]; (Array.isArray(v)?v:[v]).forEach(x=>{ if(x) c[x]=(c[x]||0)+1; }); }); return c; }
 function renderFilters(){
   const ct=counts('type'), cs=counts('source'), cp=counts('topics'), cc=counts('chapterNo'), cy=counts('year');
-  const csub=counts('subTopic');
+  const csub=counts('subTopic'), csbj=counts('examSubject'), corig=counts('originType');
   let h='<div class="fgroup"><div class="ftitle">筛选条件 <a href="javascript:resetF()">清空</a></div><div id="fcount" class="muted"></div></div>';
   const group=(title,key,obj,fmtLabel)=>{
     let s='<div class="fgroup"><div class="ftitle">'+title+'</div>';
@@ -621,8 +669,10 @@ function renderFilters(){
     });
     return s+'</div>';
   };
+  h+=group('考试科目（三科）','subjects',Object.fromEntries(['综合知识','案例分析','论文'].filter(k=>csbj[k]).map(k=>[k,csbj[k]])));
   h+=group('题型','types',ct,k=>TYPE[k]||k);
-  h+=group('来源','sources',cs);
+  h+=group('桌面原始题型','originTypes',corig);
+  h+=group('来源','sources',cs,k=>k.replace('桌面题库·用户本地导出·','桌面导出·'));
   h+=group('专题分类','topics',cp);
   h+=group('设计模式考法 / 易混辨析','subTopics',csub);
   h+=group('教材章节','chapters',cc,k=>'第'+k+'章 '+(BANK.chapters[k]||''));
@@ -645,9 +695,11 @@ function renderFilters(){
   applyFilter();
 }
 function chk(flag,label,n){ return '<label class="fopt"><input type="checkbox" data-flag="'+flag+'" '+(F[flag]?'checked':'')+'><span>'+label+'</span><span>'+n+'</span></label>'; }
-function resetF(){ F={types:[],sources:[],topics:[],subTopics:[],chapters:[],years:[],onlyWrong:false,onlyFav:false,onlyUndone:false,onlyAnalysis:false}; mode='browse'; customTitle='筛选练习'; renderFilters(); }
+function resetF(){ F=blankF(); mode='browse'; customTitle='筛选练习'; renderFilters(); }
 function matchQ(q){
+  if(F.subjects.length&&!F.subjects.includes(q.examSubject)) return false;
   if(F.types.length&&!F.types.includes(q.type)) return false;
+  if(F.originTypes.length&&!F.originTypes.includes(q.originType||'')) return false;
   if(F.sources.length&&!F.sources.includes(q.source)) return false;
   if(F.topics.length&&!q.topics.some(t=>F.topics.includes(t))) return false;
   if(F.subTopics.length&&!F.subTopics.includes(q.subTopic||'')) return false;
@@ -669,7 +721,7 @@ function applyFilter(){
   const list=filtered();
   if($('#fcount')) $('#fcount').textContent='当前命中 '+list.length+' 题';
   if($('#factive')){
-    const n=['types','sources','topics','subTopics','chapters','years'].reduce((a,k)=>a+F[k].length,0)+['onlyWrong','onlyFav','onlyUndone','onlyAnalysis'].filter(k=>F[k]).length;
+    const n=['subjects','types','originTypes','sources','topics','subTopics','chapters','years'].reduce((a,k)=>a+F[k].length,0)+['onlyWrong','onlyFav','onlyUndone','onlyAnalysis'].filter(k=>F[k]).length;
     $('#factive').textContent=n?('已选 '+n+' 项'):'';
   }
   const sig=filterSig();
@@ -683,7 +735,7 @@ function applyFilter(){
 function setQueue(ids,title,m,isRedo){
   queue=ids.filter(id=>QM[id]); qi=0; mode=m||'custom'; customTitle=title||'自定义练习'; draft={}; revealed={};
   redoIds=new Set(isRedo?queue:[]);
-  F={types:[],sources:[],topics:[],subTopics:[],chapters:[],years:[],onlyWrong:false,onlyFav:false,onlyUndone:false,onlyAnalysis:false};
+  F=blankF();
   F_SIG=filterSig();
   window._lockFilter=true; nav('practice'); window._lockFilter=false;
 }
@@ -702,13 +754,23 @@ function startQuick(kind,n,title){
   if(kind==='pdf') pool=QS.filter(q=>q.source==='机构/本地资料补充');
   setQueue(shuffle(pool).slice(0,n).map(q=>q.id),title,'custom');
 }
-function startTopic(t){ F={types:[],sources:[],topics:[t],subTopics:[],chapters:[],years:[],onlyWrong:false,onlyFav:false,onlyUndone:false,onlyAnalysis:false}; setQueue(shuffle(QS.filter(matchQ).map(q=>q.id)),'专题：'+t,'custom'); }
+function startTopic(t){ F=blankF({topics:[t]}); setQueue(shuffle(QS.filter(matchQ).map(q=>q.id)),'专题：'+t,'custom'); }
 function startPattern(name){
   const key=String(name).replace(/^[①②③④⑤⑥⑦⑧]\s*/,'');
-  F={types:[],sources:[],topics:['设计模式与 UML'],subTopics:[key],chapters:[],years:[],onlyWrong:false,onlyFav:false,onlyUndone:false,onlyAnalysis:false};
+  F=blankF({topics:['设计模式与 UML'],subTopics:[key]});
   setQueue(shuffle(QS.filter(matchQ).map(q=>q.id)),'设计模式考法：'+key,'custom');
 }
-function startChapter(c){ F={types:[],sources:[],topics:[],subTopics:[],chapters:[String(c)],years:[],onlyWrong:false,onlyFav:false,onlyUndone:false,onlyAnalysis:false}; setQueue(shuffle(QS.filter(matchQ).map(q=>q.id)),'第'+c+'章 '+(BANK.chapters[c]||''),'custom'); }
+function startChapter(c){ F=blankF({chapters:[String(c)]}); setQueue(shuffle(QS.filter(matchQ).map(q=>q.id)),'第'+c+'章 '+(BANK.chapters[c]||''),'custom'); }
+function startSubject(s,title){
+  F=blankF({subjects:[s]});
+  setQueue(shuffle(QS.filter(matchQ).map(q=>q.id)),title||(s+' · 专项练习'),'custom');
+}
+function startDesktop(part,n){
+  const src='桌面题库·用户本地导出·'+part;
+  const pool=QS.filter(q=>q.source===src);
+  const ids=(n&&n<pool.length)?shuffle(pool).slice(0,n).map(q=>q.id):pool.map(q=>q.id);
+  setQueue(ids,'桌面题库·'+part+'（'+ids.length+' 题）','custom');
+}
 function startWrong(){ setQueue(shuffle(wrongIds()),'错题重做','custom',true); }
 
 function renderPractice(){
@@ -760,7 +822,10 @@ function gotoQ(i){ qi=Math.max(0,Math.min(queue.length-1,i)); draft={}; render()
 function shuffleQueue(){ queue=shuffle(queue); qi=0; draft={}; render(); }
 function qTags(q){
   const srcCls=q.source==='历年真题'?'blue':(q.source.includes('自编')?'amber':'');
-  return '<span class="tag blue">'+TYPE[q.type]+'</span><span class="tag '+srcCls+'">'+esc(q.source)+'</span>'+
+  const subCls=q.examSubject==='论文'?'amber':(q.examSubject==='案例分析'?'green':'blue');
+  return '<span class="tag '+subCls+'">'+esc(q.examSubject||'综合知识')+'</span><span class="tag blue">'+TYPE[q.type]+'</span>'+
+    (q.originType?'<span class="tag">'+esc(q.originType)+'</span>':'')+
+    '<span class="tag '+srcCls+'">'+esc(q.source.replace('桌面题库·用户本地导出·','桌面导出·'))+'</span>'+
     (q.year?'<span class="tag">'+esc(q.year)+'</span>':'')+
     (q.chapterNo?'<span class="tag click" onclick="startChapter('+q.chapterNo+')">'+esc(q.chapter)+'</span>':'')+
     (q.section&&q.section!=='章节待核'?'<span class="tag">'+esc(q.section)+'</span>':'')+
@@ -983,8 +1048,9 @@ const SUBJECTS={
   case:{label:'案例分析',types:['case'],count:5,duration:90,pass:0,desc:'与综合知识连考（合计 240 分钟，不单独计时）；90 分钟为练习建议分配，分问作答自评'},
   essay:{label:'论文',types:['essay'],count:1,duration:120,pass:0,desc:'下午科目 · 官方 120 分钟且不得提前交卷；2000–2500 字，真实项目 + 理论过滤 + 权衡 + 量化效果'}
 };
-let B={subject:'comprehensive',types:[...SUBJECTS.comprehensive.types],sources:['历年真题','自编拓展·2026新趋势','自编拓展·AI新技术','自编拓展·精细考点','自编拓展·计算与薄弱章节','自编拓展·设计模式','机构/本地资料补充','自编拓展·目录补缺','本地模拟卷·希赛摸底','本地案例模拟题','本地练习','公开免费资源整理·自编'],topics:[],subTopics:[],chapters:[],years:[],count:75,duration:120,onlyUndone:true,onlyAnalysis:false};
-try{ const sb=JSON.parse(localStorage.getItem('rk_bank_builder')||'null'); if(sb&&SUBJECTS[sb.subject]) { B=Object.assign(B,sb); ['自编拓展·设计模式','机构/本地资料补充','自编拓展·目录补缺','本地模拟卷·希赛摸底','本地案例模拟题','公开免费资源整理·自编'].forEach(x=>{ if(!B.sources.includes(x)) B.sources.push(x); }); } }catch(e){}
+const DESK_SOURCES=['桌面题库·用户本地导出·单选','桌面题库·用户本地导出·案例','桌面题库·用户本地导出·论文'];
+let B={subject:'comprehensive',types:[...SUBJECTS.comprehensive.types],sources:['历年真题','自编拓展·2026新趋势','自编拓展·AI新技术','自编拓展·精细考点','自编拓展·计算与薄弱章节','自编拓展·设计模式','机构/本地资料补充','自编拓展·目录补缺','本地模拟卷·希赛摸底','本地案例模拟题','本地练习','公开免费资源整理·自编',...DESK_SOURCES],topics:[],subTopics:[],chapters:[],years:[],count:75,duration:120,onlyUndone:true,onlyAnalysis:false};
+try{ const sb=JSON.parse(localStorage.getItem('rk_bank_builder')||'null'); if(sb&&SUBJECTS[sb.subject]) { B=Object.assign(B,sb); [...DESK_SOURCES,'自编拓展·设计模式','机构/本地资料补充','自编拓展·目录补缺','本地模拟卷·希赛摸底','本地案例模拟题','公开免费资源整理·自编'].forEach(x=>{ if(!B.sources.includes(x)) B.sources.push(x); }); } }catch(e){}
 function saveB(){ try{ localStorage.setItem('rk_bank_builder',JSON.stringify(B)); }catch(e){} }
 function setSubject(k){
   const s=SUBJECTS[k];
@@ -998,7 +1064,7 @@ function renderBuilder(){
     '<div class="subj-card '+(B.subject===k?'on':'')+'" onclick="setSubject(\''+k+'\')"><b>'+(B.subject===k?'✓ ':'')+esc(v.label)+'</b><span>'+esc(v.desc)+'</span></div>').join('')+'</div>';
   h+='<div class="builder-grid">'+
     '<div><div class="ftitle">本科目题型（按考试形态预设）</div><div class="chips">'+sub.types.map(k=>'<span class="chip on">'+TYPE[k]+'</span>').join('')+'</div></div>'+
-    '<div><div class="ftitle">来源（可多选）</div><div class="chips">'+[['历年真题','历年真题'],['本地练习','本地练习'],['自编拓展·2026新趋势','2026自编'],['自编拓展·AI新技术','AI新技术'],['自编拓展·精细考点','图填空'],['自编拓展·计算与薄弱章节','计算/薄弱'],['自编拓展·设计模式','设计模式'],['机构/本地资料补充','机构/PDF易混'],['自编拓展·目录补缺','目录补缺'],['本地模拟卷·希赛摸底','本地模拟卷'],['本地案例模拟题','本地案例'],['公开免费资源整理·自编','公开资源整理']].map(([k,v])=>chip('B.sources',k,v,B.sources.includes(k))).join('')+'</div></div>'+
+    '<div><div class="ftitle">来源（可多选）</div><div class="chips">'+[['历年真题','历年真题'],['桌面题库·用户本地导出·单选','桌面单选'],['桌面题库·用户本地导出·案例','桌面案例'],['桌面题库·用户本地导出·论文','桌面论文'],['本地练习','本地练习'],['自编拓展·2026新趋势','2026自编'],['自编拓展·AI新技术','AI新技术'],['自编拓展·精细考点','图填空'],['自编拓展·计算与薄弱章节','计算/薄弱'],['自编拓展·设计模式','设计模式'],['机构/本地资料补充','机构/PDF易混'],['自编拓展·目录补缺','目录补缺'],['本地模拟卷·希赛摸底','本地模拟卷'],['本地案例模拟题','本地案例'],['公开免费资源整理·自编','公开资源整理']].map(([k,v])=>chip('B.sources',k,v,B.sources.includes(k))).join('')+'</div></div>'+
     '<div><div class="ftitle">专题（不选=全部）</div><div class="chips">'+BANK.topics.map(t=>chip('B.topics',t,t,B.topics.includes(t))).join('')+'</div></div>'+
     '<div><div class="ftitle">教材章节（不选=全部）</div><div class="chips">'+Object.entries(BANK.chapters).map(([k,v])=>chip('B.chapters',k,'第'+k+'章',B.chapters.includes(k))).join('')+'</div></div>'+
     '</div>';

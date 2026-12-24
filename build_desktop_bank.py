@@ -25,6 +25,20 @@ OUT = ROOT / "专项_桌面题库.json"
 SOURCE = "桌面题库·用户本地导出"
 VERIFIED = "用户本地题库导出（以原文件答案为准；含原题库解析，非官方原卷）"
 
+# 软考高级三科分类：把桌面导出按原始题型拆分，避免选择题/案例/论文混在一起
+ORIGIN_TYPES = {
+    "单选题": ("单选", "综合知识"),
+    "完形类单选题": ("单选", "综合知识"),
+    "[材料型]问答题": ("案例", "案例分析"),
+    "问答题": ("案例", "案例分析"),
+    "论文题": ("论文", "论文"),
+}
+SOURCE_BY_SUBJECT = {
+    "综合知识": SOURCE + "·单选",
+    "案例分析": SOURCE + "·案例",
+    "论文": SOURCE + "·论文",
+}
+
 
 IMAGE_MANIFEST_PATH = ROOT / "assets" / "question-images" / "manifest.json"
 try:
@@ -167,7 +181,12 @@ def main():
         qid = str(q["question_id"])
         fname = q["__file"]
         year, exam, ch_no, chapter, section = parse_file_meta(fname)
-        show = q.get("show_type_name") or ""
+        show = str(q.get("show_type_name") or "")
+        origin_label, exam_subject = ORIGIN_TYPES.get(show, ("", ""))
+        if not exam_subject:
+            exam_subject = "论文" if "论文" in (exam + section) else ("综合知识" if q.get("option") else "案例分析")
+            origin_label = {"综合知识": "单选", "案例分析": "案例", "论文": "论文"}[exam_subject]
+        source = SOURCE_BY_SUBJECT[exam_subject]
         title = h2t(q.get("question_title"))
         material = h2t(q.get("material_text"))
         if qid in cloze_info:
@@ -215,7 +234,9 @@ def main():
         out.append({
             "id": f"D-{qid}",
             "type": qtype,
-            "source": SOURCE,
+            "source": source,
+            "examSubject": exam_subject,
+            "originType": show,
             "verified": VERIFIED,
             "year": year,
             "exam": exam,
@@ -241,6 +262,9 @@ def main():
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print("源文件", len(files), "题目", len(out), "输出", OUT, OUT.stat().st_size, "bytes")
     print("题型", dict(Counter(x["type"] for x in out)))
+    print("三科", dict(Counter(x["examSubject"] for x in out)))
+    print("来源", dict(Counter(x["source"] for x in out)))
+    print("原始题型", dict(Counter(x["originType"] for x in out)))
     print("章节", dict(sorted(Counter(x["chapterNo"] for x in out).items())))
     print("有选项", sum(1 for x in out if x["options"]), "有解析", sum(1 for x in out if x["analysis"]))
     print("多空组题", sum(1 for x in out if x["blankNo"]), "含材料", sum(1 for x in out if "[原题含图" not in x["stem"] and "\n\n" in x["stem"]))

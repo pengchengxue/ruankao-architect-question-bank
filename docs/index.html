@@ -185,6 +185,8 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
 .subj-card b{display:block;font-size:14px;color:var(--text)}
 .subj-card.on b{color:var(--accent-text)}
 .subj-card span{display:block;font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+.roadmap-card{border:1.5px solid var(--border);background:var(--surface-2);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column}
+.roadmap-card .quick{margin-top:auto;padding-top:10px}
 
 /* diagram fill */
 .dg{border:1px solid var(--border);background:var(--surface-2);border-radius:10px;padding:14px 16px;margin:12px 0}
@@ -389,7 +391,7 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
 (function(){
   /* 仓库根目录 index.html 是网页版壳；本地 file:// 直接打开时自动跳到单文件离线版 */
   if(location.protocol==='file:'){ location.replace('软考架构师刷题题库.html'); return; }
-  var VER='5da82f57';
+  var VER='fd1b768d';
   function el(id){ return document.getElementById(id); }
   function msg(t){ var e=el('mLoadMsg'); if(e) e.textContent=t; }
   function pct(p){ var b=el('mLoadBar'); if(b) b.style.width=Math.max(0,Math.min(100,p*100)).toFixed(1)+'%'; }

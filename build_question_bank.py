@@ -541,7 +541,7 @@ def apply_desktop_override(uniq):
     for di, bi in match.items():
         d, b = desktop[di], obj_bank[bi]
         for k in ("stem", "options", "answer", "analysis", "verified", "origin",
-                  "originQid", "originFile", "blankNo", "groupBlanks"):
+                  "originQid", "originFile", "blankNo", "groupBlanks", "examSubject", "originType"):
             b[k] = d[k]
         b.pop("answerPending", None)
         b.pop("analysisSource", None)
@@ -726,9 +726,18 @@ def main():
     desktop_stat["missing"] = len(want - got)
     desktop_stat["uniqueQids"] = len(got)
 
+    # 统一标注软考高级三科归属：综合知识 / 案例分析 / 论文
+    SUBJECT_OF_TYPE = {
+        "single": "综合知识", "multi": "综合知识", "fill": "综合知识", "calc": "综合知识",
+        "case": "案例分析", "essay": "论文",
+    }
+    for d in uniq:
+        d["examSubject"] = SUBJECT_OF_TYPE.get(d["type"], "综合知识")
+
     stats = {
         "total": len(uniq),
         "byType": dict(Counter(d["type"] for d in uniq)),
+        "byExamSubject": dict(Counter(d["examSubject"] for d in uniq)),
         "bySource": dict(Counter(d["source"] for d in uniq)),
         "byYear": dict(sorted(Counter(d["year"] for d in uniq).items())),
         "byTopic": dict(Counter(t for d in uniq for t in d["topics"]).most_common()),
