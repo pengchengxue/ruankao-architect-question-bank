@@ -358,6 +358,27 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
 .hist-item .hi-body{white-space:pre-wrap;line-height:1.7;font-size:13px;margin-top:7px;color:var(--text);max-height:320px;overflow:auto}
 .hist-item .hi-body.fold{max-height:88px;overflow:hidden}
 .hist-item .hi-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+/* 账号同步弹窗 */
+.sync-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.sync-dot.ok{background:#22c55e}.sync-dot.warn{background:#f59e0b}.sync-dot.busy{background:#3b82f6;animation:syncPulse 1s infinite}
+@keyframes syncPulse{50%{opacity:.35}}
+.sync-btn{display:inline-flex;align-items:center;gap:5px}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:90;padding:16px}
+.modal.open{display:flex}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;max-width:780px;width:100%;max-height:88vh;overflow:auto;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal-box h2{font-size:1.15em;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.modal-box h3{font-size:14px;margin:0 0 10px}
+.sync-status{display:flex;align-items:center;flex-wrap:wrap;gap:8px;border:1px solid var(--border);border-radius:9px;padding:10px 12px;background:var(--surface-2);font-size:13px}
+.sync-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.sync-pane{border:1px solid var(--border);border-radius:10px;background:var(--surface-2);padding:14px 16px}
+.sync-field{display:block;margin-bottom:9px;font-size:12px;color:var(--text-soft)}
+.sync-field input{display:block;width:100%;height:34px;margin-top:4px;border:1px solid var(--border);border-radius:7px;background:var(--surface);padding:0 10px;font-size:13px;outline:none}
+.sync-field input:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.sync-msg{border-radius:8px;padding:9px 12px;margin-top:12px;font-size:13px;background:var(--surface-2);color:var(--text-soft)}
+.sync-msg.ok{background:var(--ok-bg);color:var(--ok)}
+.sync-msg.warn{background:var(--warn-bg);color:var(--warn)}
+.sync-msg.err{background:var(--bad-bg);color:var(--bad)}
+@media(max-width:680px){.sync-grid{grid-template-columns:1fr}}
 .hist-q{border:1px solid var(--border);border-radius:11px;padding:14px 16px;margin-bottom:12px;background:var(--surface)}
 .hist-q>h4{margin:0 0 8px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .hist-q .hq-stem{font-size:13px;color:var(--text-soft);margin-bottom:8px;line-height:1.6}
@@ -380,6 +401,7 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
   <button class="icon-btn m-only" id="mSearchBtn" title="搜索" onclick="toggleSearch()">🔍</button>
   <div class="search-wrap"><span>🔍</span><input id="globalSearch" placeholder="搜索题干、解析、知识点…"></div>
   <a class="icon-btn" href="notes.html" title="打开配套知识点阅读站">📖<span class="btn-label"> 资料</span></a>
+  <button class="icon-btn sync-btn" id="syncBtn" title="账号同步" onclick="openSyncModal()"><span class="sync-dot off" id="syncDot"></span>☁<span class="btn-label" id="syncBtnText"> 同步</span></button>
   <button class="icon-btn" id="fontBtn" title="字号">A+</button>
   <button class="icon-btn" id="themeBtn" title="主题">🌙</button>
 </header>
@@ -388,6 +410,7 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
   <main class="main" id="main"></main>
 </div>
 <div id="lightbox" onclick="closeLightbox()"><img id="lightboxImg" alt="思维导图"><div id="lightboxCap"></div></div>
+<div id="syncModal" class="modal" onclick="if(event.target===this)closeSyncModal()"><div class="modal-box" id="syncModalBox"></div></div>
 <div id="printArea"></div>
 <script type="application/json" id="bank-data"></script>
 
@@ -405,7 +428,7 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
 (function(){
   /* 仓库根目录 index.html 是网页版壳；本地 file:// 直接打开时自动跳到单文件离线版 */
   if(location.protocol==='file:'){ location.replace('软考架构师刷题题库.html'); return; }
-  var VER='07f7f31d';
+  var VER='3e8adf37';
   function el(id){ return document.getElementById(id); }
   function msg(t){ var e=el('mLoadMsg'); if(e) e.textContent=t; }
   function pct(p){ var b=el('mLoadBar'); if(b) b.style.width=Math.max(0,Math.min(100,p*100)).toFixed(1)+'%'; }

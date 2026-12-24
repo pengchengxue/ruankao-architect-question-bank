@@ -2,3 +2,5 @@
 .workbuddy/
 __pycache__/
 *.pyc
+assets/sync-config.js
+docs/assets/sync-config.js

@@ -372,6 +372,27 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
 .hist-item .hi-body{white-space:pre-wrap;line-height:1.7;font-size:13px;margin-top:7px;color:var(--text);max-height:320px;overflow:auto}
 .hist-item .hi-body.fold{max-height:88px;overflow:hidden}
 .hist-item .hi-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+/* 账号同步弹窗 */
+.sync-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.sync-dot.ok{background:#22c55e}.sync-dot.warn{background:#f59e0b}.sync-dot.busy{background:#3b82f6;animation:syncPulse 1s infinite}
+@keyframes syncPulse{50%{opacity:.35}}
+.sync-btn{display:inline-flex;align-items:center;gap:5px}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:90;padding:16px}
+.modal.open{display:flex}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;max-width:780px;width:100%;max-height:88vh;overflow:auto;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal-box h2{font-size:1.15em;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.modal-box h3{font-size:14px;margin:0 0 10px}
+.sync-status{display:flex;align-items:center;flex-wrap:wrap;gap:8px;border:1px solid var(--border);border-radius:9px;padding:10px 12px;background:var(--surface-2);font-size:13px}
+.sync-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.sync-pane{border:1px solid var(--border);border-radius:10px;background:var(--surface-2);padding:14px 16px}
+.sync-field{display:block;margin-bottom:9px;font-size:12px;color:var(--text-soft)}
+.sync-field input{display:block;width:100%;height:34px;margin-top:4px;border:1px solid var(--border);border-radius:7px;background:var(--surface);padding:0 10px;font-size:13px;outline:none}
+.sync-field input:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.sync-msg{border-radius:8px;padding:9px 12px;margin-top:12px;font-size:13px;background:var(--surface-2);color:var(--text-soft)}
+.sync-msg.ok{background:var(--ok-bg);color:var(--ok)}
+.sync-msg.warn{background:var(--warn-bg);color:var(--warn)}
+.sync-msg.err{background:var(--bad-bg);color:var(--bad)}
+@media(max-width:680px){.sync-grid{grid-template-columns:1fr}}
 .hist-q{border:1px solid var(--border);border-radius:11px;padding:14px 16px;margin-bottom:12px;background:var(--surface)}
 .hist-q>h4{margin:0 0 8px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .hist-q .hq-stem{font-size:13px;color:var(--text-soft);margin-bottom:8px;line-height:1.6}
@@ -394,6 +415,7 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
   <button class="icon-btn m-only" id="mSearchBtn" title="搜索" onclick="toggleSearch()">🔍</button>
   <div class="search-wrap"><span>🔍</span><input id="globalSearch" placeholder="搜索题干、解析、知识点…"></div>
   <a class="icon-btn" href="notes.html" title="打开配套知识点阅读站">📖<span class="btn-label"> 资料</span></a>
+  <button class="icon-btn sync-btn" id="syncBtn" title="账号同步" onclick="openSyncModal()"><span class="sync-dot off" id="syncDot"></span>☁<span class="btn-label" id="syncBtnText"> 同步</span></button>
   <button class="icon-btn" id="fontBtn" title="字号">A+</button>
   <button class="icon-btn" id="themeBtn" title="主题">🌙</button>
 </header>
@@ -402,6 +424,7 @@ mark.blank-cur{background:var(--accent-soft);color:var(--accent-text);font-weigh
   <main class="main" id="main"></main>
 </div>
 <div id="lightbox" onclick="closeLightbox()"><img id="lightboxImg" alt="思维导图"><div id="lightboxCap"></div></div>
+<div id="syncModal" class="modal" onclick="if(event.target===this)closeSyncModal()"><div class="modal-box" id="syncModalBox"></div></div>
 <div id="printArea"></div>
 <script type="application/json" id="bank-data">__DATA__</script>
 <script id="app-js">
@@ -430,16 +453,62 @@ function imgErr(el){
 }
 function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
-let ST = {answers:{},fav:{},rating:{},papers:[],termHighlight:true,subjHistory:{}};
+let ST = {answers:{},fav:{},rating:{},mastered:{},papers:[],examHistory:[],termHighlight:true,subjHistory:{},stamps:{},delTombstones:{},clearedAt:0,updatedAt:0,deviceId:''};
 try{ ST = Object.assign(ST, JSON.parse(localStorage.getItem('rk_bank_state_v1')||'{}')); }catch(e){}
-ST.subjHistory = ST.subjHistory || {};
+function normalizeST(s){
+  s = s && typeof s==='object' ? s : {};
+  return {
+    answers: (s.answers&&typeof s.answers==='object'&&!Array.isArray(s.answers))?s.answers:{},
+    fav: (s.fav&&typeof s.fav==='object'&&!Array.isArray(s.fav))?s.fav:{},
+    rating: (s.rating&&typeof s.rating==='object'&&!Array.isArray(s.rating))?s.rating:{},
+    mastered: (s.mastered&&typeof s.mastered==='object'&&!Array.isArray(s.mastered))?s.mastered:{},
+    subjHistory: (s.subjHistory&&typeof s.subjHistory==='object'&&!Array.isArray(s.subjHistory))?s.subjHistory:{},
+    stamps: (s.stamps&&typeof s.stamps==='object'&&!Array.isArray(s.stamps))?s.stamps:{},
+    delTombstones: (s.delTombstones&&typeof s.delTombstones==='object'&&!Array.isArray(s.delTombstones))?s.delTombstones:{},
+    papers: Array.isArray(s.papers)?s.papers:[],
+    examHistory: Array.isArray(s.examHistory)?s.examHistory:[],
+    clearedAt: Number(s.clearedAt)||0,
+    updatedAt: Number(s.updatedAt)||0,
+    deviceId: String(s.deviceId||''),
+    termHighlight: s.termHighlight!==false
+  };
+}
+ST = normalizeST(ST);
+ST.deviceId = ST.deviceId || ('dev-'+Math.random().toString(36).slice(2,10));
 /* ---------- 主观题（案例/论文）作答历史：多次作答 + JSON 文件持久化 ---------- */
 const HIST_SCHEMA='ruankao-architect-subjective-history-v1';
 let HIST_FILE=null;                       // 会话内绑定的本地 JSON 文件句柄（File System Access API）
 let HIST_DIRTY=false, HIST_TIMER=null;
-function save(){
+let ST_SNAPSHOT=null;
+function snapshotST(){
+  return {
+    answers: JSON.stringify(ST.answers||{}), fav: JSON.stringify(ST.fav||{}),
+    rating: JSON.stringify(ST.rating||{}), mastered: JSON.stringify(ST.mastered||{}),
+    papers: JSON.stringify(ST.papers||[]), examHistory: JSON.stringify(ST.examHistory||[])
+  };
+}
+/* 每次 save() 自动为发生变化的题目/字段打时间戳，供跨设备 updated_at 合并使用 */
+function stampChanges(now){
+  const snap=snapshotST();
+  if(!ST_SNAPSHOT){ ST_SNAPSHOT=snap; return; }
+  ST.stamps=ST.stamps||{};
+  ['answers','fav','rating','mastered'].forEach(g=>{
+    let a={},b={};
+    try{ a=JSON.parse(ST_SNAPSHOT[g]||'{}'); b=JSON.parse(snap[g]||'{}'); }catch(e){}
+    const keys=new Set([...Object.keys(a),...Object.keys(b)]);
+    ST.stamps[g]=ST.stamps[g]||{};
+    keys.forEach(k=>{ if(JSON.stringify(a[k])!==JSON.stringify(b[k])) ST.stamps[g][k]=now; });
+  });
+  ['papers','examHistory'].forEach(g=>{ if(ST_SNAPSHOT[g]!==snap[g]) ST.stamps['list_'+g]=now; });
+  ST_SNAPSHOT=snap;
+}
+function save(opt){
+  const now=Date.now();
+  ST.updatedAt=now;
+  stampChanges(now);
   try{ localStorage.setItem('rk_bank_state_v1',JSON.stringify(ST)); }catch(e){}
   if(HIST_DIRTY) scheduleHISTWrite();
+  if(!(opt&&opt.skipSync)) onStateSaved();
 }
 function subjHistory(id){ return (ST.subjHistory&&ST.subjHistory[id])||[]; }
 function subjHistCount(){ return Object.values(ST.subjHistory).reduce((n,a)=>n+(a?a.length:0),0); }
@@ -459,6 +528,10 @@ function delSubjHistory(id,ts){
   const arr=ST.subjHistory[id]; if(!arr) return;
   ST.subjHistory[id]=arr.filter(x=>x.ts!==ts);
   if(!ST.subjHistory[id].length) delete ST.subjHistory[id];
+  ST.delTombstones=ST.delTombstones||{};
+  const tb=ST.delTombstones[id]=ST.delTombstones[id]||[];
+  if(!tb.includes(ts)) tb.push(ts);
+  if(tb.length>500) tb.splice(0,tb.length-500);
   HIST_DIRTY=true; save(); render();
 }
 function historyPayload(){
@@ -468,7 +541,9 @@ function historyPayload(){
     if(arr.length){ questions[id]=arr; count+=arr.length; }
   });
   return {schema:HIST_SCHEMA,exportedAt:new Date().toLocaleString('zh-CN',{hour12:false}),
-    total:count,questionCount:Object.keys(questions).length,questions};
+    updatedAt:ST.updatedAt||Date.now(),deviceId:ST.deviceId,
+    total:count,questionCount:Object.keys(questions).length,questions,
+    state:JSON.parse(JSON.stringify(ST))};
 }
 function downloadHistoryJSON(){
   const payload=historyPayload(), s=JSON.stringify(payload,null,2);
@@ -476,11 +551,11 @@ function downloadHistoryJSON(){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
   const d=new Date(), pad=n=>String(n).padStart(2,'0');
-  a.download='软考架构师_主观题作答历史_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'.json';
+  a.download='软考架构师_学习记录备份_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'.json';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   HIST_DIRTY=false;
-  const st=document.getElementById('histFileStatus'); if(st) st.textContent='⬇ 已导出 '+payload.total+' 条作答历史到 JSON 文件';
+  const st=document.getElementById('histFileStatus'); if(st) st.textContent='⬇ 已导出 '+payload.total+' 条作答历史及全部学习记录到 JSON 文件';
 }
 function importHistoryJSON(file){
   if(!file) return;
@@ -488,6 +563,12 @@ function importHistoryJSON(file){
   rd.onload=()=>{
     try{
       const d=JSON.parse(rd.result);
+      if(d&&d.state&&typeof d.state==='object'){
+        const m=mergeStates(ST,d.state);
+        ST=m.state; ST_SNAPSHOT=snapshotST(); HIST_DIRTY=true; save(); render();
+        alert('导入完成：已按 updated_at / 题目时间戳合并全部学习记录，新增 '+m.added+' 条');
+        return;
+      }
       const qs=d.questions||d.subjHistory||null;
       if(!qs||typeof qs!=='object') throw new Error('未找到 questions 字段');
       ST.subjHistory=ST.subjHistory||{};
@@ -540,6 +621,336 @@ function scheduleHISTWrite(){
   clearTimeout(HIST_TIMER);
   HIST_TIMER=setTimeout(writeHistoryFile,600);
 }
+/* ---------- Supabase 账号同步 · 离线本地兜底 · 按 updated_at 字段级合并 ---------- */
+const SYNC_CFG_KEY='rk_sync_cfg', SYNC_AUTH_KEY='rk_sync_auth';
+let SYNC={busy:false,pending:false,lastAt:0,lastErr:'',timer:null};
+let SYNC_UI={open:false,mode:'login',email:'',password:'',url:'',anonKey:'',msg:'',msgType:''};
+class SyncError extends Error{ constructor(msg,status){ super(msg); this.status=status||0; this.name='SyncError'; } }
+function stableJSON(v){
+  if(v===null||typeof v!=='object') return JSON.stringify(v);
+  if(Array.isArray(v)) return '['+v.map(stableJSON).join(',')+']';
+  return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stableJSON(v[k])).join(',')+'}';
+}
+function syncCfg(){
+  let c={url:'',anonKey:''};
+  if(window.RK_SYNC_CONFIG&&window.RK_SYNC_CONFIG.url) c={url:String(window.RK_SYNC_CONFIG.url||'').trim(),anonKey:String(window.RK_SYNC_CONFIG.anonKey||'').trim()};
+  try{ const s=JSON.parse(localStorage.getItem(SYNC_CFG_KEY)||'null'); if(s&&s.url) c={url:String(s.url||'').trim(),anonKey:String(s.anonKey||'').trim()}; }catch(e){}
+  return {url:c.url.replace(/\/+$/,''),anonKey:c.anonKey};
+}
+function setSyncCfg(url,key){
+  const o={url:String(url||'').trim().replace(/\/+$/,''),anonKey:String(key||'').trim()};
+  try{ localStorage.setItem(SYNC_CFG_KEY,JSON.stringify(o)); }catch(e){}
+  return o;
+}
+function syncAuth(){ try{ return JSON.parse(sessionStorage.getItem(SYNC_AUTH_KEY)||'null'); }catch(e){ return null; } }
+function setSyncAuth(a){ try{ if(a) sessionStorage.setItem(SYNC_AUTH_KEY,JSON.stringify(a)); else sessionStorage.removeItem(SYNC_AUTH_KEY); }catch(e){} }
+function syncConfigured(){ const c=syncCfg(); return !!(c.url&&c.anonKey); }
+function syncLoggedIn(){ const a=syncAuth(); return !!(a&&a.access_token&&a.user&&a.user.id); }
+function onStateSaved(){
+  SYNC.pending=true;
+  if(syncConfigured()&&syncLoggedIn()&&navigator.onLine) scheduleSync();
+  updateSyncBadge();
+}
+function scheduleSync(){
+  clearTimeout(SYNC.timer);
+  SYNC.timer=setTimeout(()=>{ if(SYNC.pending&&!SYNC.busy&&navigator.onLine&&syncLoggedIn()) syncNow(); },8000);
+}
+async function refreshSyncSession(){
+  const a=syncAuth(); if(!a||!a.refresh_token) return false;
+  try{
+    const cfg=syncCfg();
+    const r=await fetch(cfg.url+'/auth/v1/token?grant_type=refresh_token',{
+      method:'POST',headers:{'apikey':cfg.anonKey,'Content-Type':'application/json'},
+      body:JSON.stringify({refresh_token:a.refresh_token})
+    });
+    if(!r.ok) return false;
+    const d=await r.json();
+    if(!d.access_token) return false;
+    setSyncAuth({access_token:d.access_token,refresh_token:d.refresh_token||a.refresh_token,
+      expires_at:Math.floor(Date.now()/1000)+(Number(d.expires_in)||3600),user:d.user||a.user});
+    return true;
+  }catch(e){ return false; }
+}
+async function sbRequest(path,opt){
+  opt=opt||{};
+  const cfg=syncCfg();
+  if(!cfg.url||!cfg.anonKey) throw new SyncError('请先填写 Supabase 项目 URL 与 anon public key');
+  const headers={'apikey':cfg.anonKey,'Content-Type':'application/json'};
+  if(opt.headers) Object.assign(headers,opt.headers);
+  if(opt.auth){
+    const a=syncAuth();
+    if(a&&a.access_token) headers.Authorization='Bearer '+a.access_token;
+    else throw new SyncError('登录状态已失效，请重新登录',401);
+  }
+  const doFetch=()=>new Promise((resolve,reject)=>{
+    const ctrl=('AbortController' in window)?new AbortController():null;
+    let done=false;
+    const timer=setTimeout(()=>{ if(done) return; done=true; if(ctrl){ try{ctrl.abort();}catch(e){} } reject(new SyncError('连接超时，作答已保留在本机，联网后可补同步',408)); },15000);
+    fetch(cfg.url+path,{
+      method:opt.method||'GET',headers,
+      body:opt.body!==undefined?JSON.stringify(opt.body):undefined,
+      signal:ctrl?ctrl.signal:undefined
+    }).then(async res=>{
+      let data=null;
+      const txt=await res.text();
+      if(txt){ try{ data=JSON.parse(txt); }catch(e){ throw new SyncError('服务返回格式异常（HTTP '+res.status+'）',res.status); } }
+      if(!res.ok) throw new SyncError((data&&(data.msg||data.message))||('HTTP '+res.status),res.status);
+      resolve(data);
+    }).then(d=>{ if(!done){ done=true; clearTimeout(timer); resolve(d); } })
+      .catch(e=>{ if(!done){ done=true; clearTimeout(timer); reject(e); } });
+  });
+  for(let attempt=0;attempt<3;attempt++){
+    try{ return await doFetch(); }
+    catch(e){
+      if(e.status===401&&opt.auth&&attempt===0){
+        if(await refreshSyncSession()){
+          const a=syncAuth(); if(a) headers.Authorization='Bearer '+a.access_token;
+          continue;
+        }
+        setSyncAuth(null);
+        throw new SyncError('登录已过期，请重新登录',401);
+      }
+      const retryable=!e.status||e.status>=500||e.status===408||e.status===429;
+      if(retryable&&attempt<2&&navigator.onLine){ await new Promise(r=>setTimeout(r,500*(attempt+1))); continue; }
+      throw e;
+    }
+  }
+}
+/* 按 user_id + updated_at 字段级合并，绝不整包覆盖 */
+function mergeStates(local,remote){
+  const L=normalizeST(local), R=normalizeST(remote);
+  const out=normalizeST({});
+  const stamps={};
+  [L.stamps,R.stamps].forEach(s=>Object.keys(s||{}).forEach(g=>{
+    if(!stamps[g]) stamps[g]={};
+    Object.keys(s[g]||{}).forEach(k=>{ stamps[g][k]=Math.max(Number(stamps[g][k])||0,Number(s[g][k])||0); });
+  }));
+  // 客观题：按每题 lastAt / updatedAt 取较新（相等时取作答次数更多者）
+  const ans={};
+  new Set([...Object.keys(L.answers),...Object.keys(R.answers)]).forEach(id=>{
+    const a=L.answers[id], b=R.answers[id];
+    if(!a||!b){ ans[id]=a||b; return; }
+    const ta=Number(a.lastAt||a.updatedAt||0), tb=Number(b.lastAt||b.updatedAt||0);
+    ans[id]= tb>ta ? b : (ta>tb ? a : (Number(b.times||0)>Number(a.times||0)?b:a));
+  });
+  out.answers=ans;
+  // 收藏 / 自评 / 掌握：按每题时间戳取较新，无时间戳时并集
+  ['fav','rating','mastered'].forEach(g=>{
+    const obj={};
+    new Set([...Object.keys(L[g]),...Object.keys(R[g])]).forEach(id=>{
+      const a=L[g][id], b=R[g][id];
+      if(a===undefined){ obj[id]=b; return; }
+      if(b===undefined){ obj[id]=a; return; }
+      const la=Number((L.stamps[g]&&L.stamps[g][id])||0), rb=Number((R.stamps[g]&&R.stamps[g][id])||0);
+      obj[id]= rb>la ? b : (la>rb ? a : (a||b));
+    });
+    out[g]=obj;
+  });
+  // 主观题历史：并集去重 + 删除墓碑 + 清空时间点过滤
+  const clearedAt=Math.max(L.clearedAt||0,R.clearedAt||0);
+  const tombstones={};
+  new Set([...Object.keys(L.delTombstones),...Object.keys(R.delTombstones)]).forEach(id=>{
+    tombstones[id]=[...new Set([].concat(L.delTombstones[id]||[],R.delTombstones[id]||[]).map(Number))];
+  });
+  const sh={};
+  new Set([...Object.keys(L.subjHistory),...Object.keys(R.subjHistory)]).forEach(id=>{
+    const map=new Map();
+    [].concat(L.subjHistory[id]||[],R.subjHistory[id]||[]).forEach(x=>{
+      if(!x||!x.text) return;
+      const ts=Number(x.ts)||0;
+      if(ts<=clearedAt||(tombstones[id]||[]).includes(ts)) return;
+      const k=ts+'|'+String(x.text);
+      if(!map.has(k)) map.set(k,Object.assign({},x,{ts}));
+    });
+    const arr=[...map.values()].sort((a,b)=>(Number(b.ts)||0)-(Number(a.ts)||0));
+    if(arr.length>200) arr.length=200;
+    if(arr.length) sh[id]=arr;
+  });
+  out.subjHistory=sh; out.clearedAt=clearedAt; out.delTombstones=tombstones;
+  // 组卷 / 模考记录：按内容去重合并
+  ['papers','examHistory'].forEach(g=>{
+    const map=new Map();
+    [].concat(L[g]||[],R[g]||[]).forEach(x=>{
+      if(!x||typeof x!=='object') return;
+      const k=stableJSON(x);
+      if(!map.has(k)) map.set(k,x);
+    });
+    const arr=[...map.values()];
+    arr.sort((a,b)=>g==='examHistory'?String(b.at||'').localeCompare(String(a.at||'')):Number(b.at||b.createdAt||0)-Number(a.at||a.createdAt||0));
+    out[g]=arr.slice(0,100);
+  });
+  out.stamps=stamps;
+  out.deviceId=L.deviceId||R.deviceId||('dev-'+Math.random().toString(36).slice(2,10));
+  out.termHighlight=L.termHighlight;   // 主题/字号等本机偏好不跨设备覆盖学习记录
+  out.updatedAt=Math.max(L.updatedAt||0,R.updatedAt||0,Date.now());
+  const cnt=o=>Object.values(o||{}).reduce((n,a)=>n+(Array.isArray(a)?a.length:1),0);
+  const shCnt=o=>Object.values(o||{}).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0);
+  const before=cnt(L.answers)+cnt(L.fav)+cnt(L.rating)+cnt(L.mastered)+shCnt(L.subjHistory)+L.papers.length+L.examHistory.length;
+  const after=cnt(out.answers)+cnt(out.fav)+cnt(out.rating)+cnt(out.mastered)+shCnt(out.subjHistory)+out.papers.length+out.examHistory.length;
+  return {state:out,added:Math.max(0,after-before),changed:stateFingerprint(out)!==stateFingerprint(L)};
+}
+function stateFingerprint(o){
+  const x=Object.assign({},normalizeST(o));
+  delete x.stamps; delete x.updatedAt; delete x.deviceId;
+  return stableJSON(x);
+}
+async function syncNow(opts){
+  opts=opts||{};
+  if(SYNC.busy) return {ok:false,reason:'正在同步中'};
+  if(!syncConfigured()) return {ok:false,reason:'尚未配置 Supabase 项目地址与 anon key'};
+  if(!navigator.onLine){ SYNC.pending=true; updateSyncBadge(); return {ok:false,reason:'当前离线，作答已保留在本机，联网后自动补同步'}; }
+  if(!syncLoggedIn()){ SYNC.pending=true; updateSyncBadge(); return {ok:false,reason:'请先登录同步账号'}; }
+  SYNC.busy=true; updateSyncBadge();
+  try{
+    const a=syncAuth(), uid=a.user.id;
+    const rows=await sbRequest('/rest/v1/study_records?user_id=eq.'+encodeURIComponent(uid)+'&select=state,rev,updated_at',{auth:true});
+    const remote=(rows&&rows[0])||null;
+    const merged=mergeStates(ST,remote?remote.state:null);
+    const next=merged.state;
+    const remoteChanged=remote&&stateFingerprint(remote.state)!==stateFingerprint(next);
+    if(!remote||merged.changed||remoteChanged||opts.force){
+      await sbRequest('/rest/v1/study_records?on_conflict=user_id',{
+        method:'POST',auth:true,
+        headers:{'Prefer':'resolution=merge-duplicates,return=representation'},
+        body:{user_id:uid,state:next,rev:(Number(remote&&remote.rev)||0)+1}
+      });
+    }
+    ST=next; ST_SNAPSHOT=snapshotST();
+    SYNC.pending=false; SYNC.lastAt=Date.now(); SYNC.lastErr='';
+    save({skipSync:true});
+    return {ok:true,added:merged.added,changed:!remote||merged.changed||remoteChanged};
+  }catch(e){
+    SYNC.pending=true; SYNC.lastErr=e.message||String(e);
+    if(e.status===401) setSyncAuth(null);
+    return {ok:false,reason:SYNC.lastErr};
+  }finally{ SYNC.busy=false; updateSyncBadge(); if(SYNC_UI.open) renderSyncModal(); }
+}
+async function syncLogin(email,password,register){
+  const cfg=syncCfg();
+  if(!cfg.url||!cfg.anonKey) throw new SyncError('请先填写 Supabase 项目 URL 与 anon public key');
+  email=String(email||'').trim(); password=String(password||'');
+  if(!email||!password) throw new SyncError('请输入邮箱和密码');
+  const d=await sbRequest(register?'/auth/v1/signup':'/auth/v1/token?grant_type=password',
+    {method:'POST',body:{email,password}});
+  if(!d.access_token) throw new SyncError(register?'注册成功，请到邮箱完成验证后再登录':'登录未返回访问令牌');
+  setSyncAuth({access_token:d.access_token,refresh_token:d.refresh_token||'',
+    expires_at:Math.floor(Date.now()/1000)+(Number(d.expires_in)||3600),user:d.user||{email}});
+  SYNC.pending=true; updateSyncBadge();
+  return await syncNow();
+}
+function syncLogout(){ setSyncAuth(null); SYNC.pending=false; SYNC.lastErr=''; updateSyncBadge(); renderSyncModal(); }
+function updateSyncBadge(){
+  const dot=document.getElementById('syncDot'), btn=document.getElementById('syncBtn');
+  if(!dot||!btn) return;
+  let cls='', title='';
+  if(SYNC.busy){ cls='busy'; title='正在同步学习记录…'; }
+  else if(!syncConfigured()||!syncLoggedIn()){ cls='off'; title='未登录同步账号（学习记录已保存在本机）'; }
+  else if(!navigator.onLine){ cls='warn'; title='离线中：作答已存本地，联网后自动补同步'; }
+  else if(SYNC.pending){ cls='warn'; title='有本地记录待同步，稍后自动补同步'; }
+  else { cls='ok'; title='已同步 · '+new Date(SYNC.lastAt).toLocaleTimeString('zh-CN',{hour12:false}); }
+  dot.className='sync-dot '+cls; btn.title=title;
+  const lbl=document.getElementById('syncBtnText');
+  if(lbl) lbl.textContent=SYNC.busy?'同步中':((SYNC.pending&&syncLoggedIn())?'待同步':'同步');
+}
+function collectSyncInputs(){
+  const g=id=>document.getElementById(id);
+  if(g('syncUrl')) SYNC_UI.url=g('syncUrl').value;
+  if(g('syncKey')) SYNC_UI.anonKey=g('syncKey').value;
+  if(g('syncEmail')) SYNC_UI.email=g('syncEmail').value;
+  if(g('syncPassword')) SYNC_UI.password=g('syncPassword').value;
+  if(g('syncMode')) SYNC_UI.mode=g('syncMode').value;
+}
+function openSyncModal(){
+  const c=syncCfg(); SYNC_UI.url=c.url; SYNC_UI.anonKey=c.anonKey;
+  const a=syncAuth(); if(a&&a.user&&a.user.email) SYNC_UI.email=a.user.email;
+  SYNC_UI.msg=''; SYNC_UI.msgType=''; SYNC_UI.open=true;
+  document.getElementById('syncModal').classList.add('open');
+  renderSyncModal();
+}
+function closeSyncModal(){ SYNC_UI.open=false; document.getElementById('syncModal').classList.remove('open'); }
+function syncStatusHTML(){
+  const cfg=syncConfigured(), auth=syncLoggedIn(), a=syncAuth();
+  let cls='off', text='未登录（仅本机保存）';
+  if(SYNC.busy){ cls='busy'; text='正在同步…'; }
+  else if(!cfg){ cls='off'; text='未配置 Supabase（本地 + JSON 兜底）'; }
+  else if(!auth){ cls='off'; text='已配置，待登录'; }
+  else if(!navigator.onLine){ cls='warn'; text='离线中 · 联网后自动补同步'; }
+  else if(SYNC.pending){ cls='warn'; text='有本地记录待同步'; }
+  else { cls='ok'; text='已同步 · '+(SYNC.lastAt?new Date(SYNC.lastAt).toLocaleString('zh-CN',{hour12:false}):'刚刚'); }
+  return '<div class="sync-status"><span class="sync-dot '+cls+'"></span><b>'+text+'</b>'+
+    (a&&a.user&&a.user.email?'<span class="muted">'+esc(a.user.email)+'</span>':'')+
+    '<span class="muted" style="margin-left:auto">本机 '+Object.keys(ST.answers).length+' 题答题记录 · '+subjHistCount()+' 次主观题作答</span></div>';
+}
+function renderSyncModal(){
+  if(!SYNC_UI.open) return;
+  collectSyncInputs();
+  const cfg=syncCfg(), auth=syncAuth(), logged=syncLoggedIn();
+  const cfgHTML='<div class="sync-pane"><h3>① Supabase 项目配置</h3>'+
+    '<label class="sync-field">Project URL<input id="syncUrl" placeholder="https://xxxx.supabase.co" value="'+esc(SYNC_UI.url||cfg.url)+'"></label>'+
+    '<label class="sync-field">anon public key<input id="syncKey" placeholder="eyJhbGciOi..." value="'+esc(SYNC_UI.anonKey||cfg.anonKey)+'"></label>'+
+    '<div class="quick"><button class="btn ghost sm" onclick="saveSyncCfgFromUI()">保存配置</button>'+
+    '<button class="btn ghost sm" onclick="window.open(\'https://supabase.com/dashboard\',\'_blank\')">打开 Supabase 控制台</button></div>'+
+    '<div class="muted" style="margin-top:8px">仅填写公开的 URL 与 anon key（由数据库 RLS 保证按 user_id 隔离），<b>严禁填写 service_role key</b>；配置只保存在本机，也可由部署方预置到 assets/sync-config.js。</div></div>';
+  const authHTML=logged
+    ? '<div class="sync-pane"><h3>② 同步账号</h3>'+
+      '<div class="notice" style="margin:0 0 10px">当前账号：<b>'+esc(auth.user.email||auth.user.id)+'</b></div>'+
+      '<div class="quick"><button class="btn sm" onclick="syncNowBtn()">☁ 立即同步</button>'+
+      '<button class="btn ghost sm" onclick="syncLogout()">退出登录</button></div>'+
+      '<div class="muted" style="margin-top:8px">登录态仅保存在当前浏览器标签会话中；退出或关闭标签后需重新登录，本机作答记录不会丢失。</div></div>'
+    : '<div class="sync-pane"><h3>② 登录 / 注册同步账号</h3>'+
+      '<label class="sync-field">邮箱<input id="syncEmail" type="email" placeholder="you@example.com" value="'+esc(SYNC_UI.email||'')+'"></label>'+
+      '<label class="sync-field">密码<input id="syncPassword" type="password" placeholder="至少 6 位" value="'+esc(SYNC_UI.password||'')+'" onkeydown="if(event.key===\'Enter\')syncLoginSubmit()"></label>'+
+      '<select id="syncMode" style="height:34px;border:1px solid var(--border);border-radius:7px;background:var(--surface);padding:0 8px;font-size:13px;margin-bottom:10px">'+
+        '<option value="login"'+(SYNC_UI.mode!=='register'?' selected':'')+'>登录已有账号</option>'+
+        '<option value="register"'+(SYNC_UI.mode==='register'?' selected':'')+'>注册新账号</option></select>'+
+      '<div class="quick"><button class="btn sm" onclick="syncLoginSubmit()">登录并同步</button></div>'+
+      '<div class="muted" style="margin-top:8px">登录时会立即把本机记录与云端按 <b>updated_at</b> 字段级合并；手机/电脑切换只需登录同一账号。</div></div>';
+  const jsonHTML='<div class="sync-pane" style="margin-top:12px"><h3>③ 纯 JSON 导出 / 导入（断网兜底，无需账号）</h3>'+
+    '<div class="quick"><button class="btn ghost sm" onclick="downloadHistoryJSON()">⬇ 导出全部学习记录 JSON</button>'+
+    '<button class="btn ghost sm" onclick="document.getElementById(\'syncImportInput\').click()">⬆ 导入 JSON 文件</button>'+
+    '<input type="file" id="syncImportInput" accept=".json,application/json" style="display:none" onchange="importHistoryJSON(this.files[0]);this.value=\'\'">'+
+    (typeof window.showSaveFilePicker==='function'?'<button class="btn ghost sm" onclick="bindHistoryFile()">🔗 绑定本地 JSON 文件（自动写入）</button>':'')+
+    '</div><div class="muted" style="margin-top:8px">断网时读写全部走本机 localStorage，恢复联网后自动补同步；也可随时导出/导入 JSON 做跨设备备份。导入与云端同步共用同一套按时间戳合并逻辑，不会覆盖较新的记录。</div></div>';
+  document.getElementById('syncModalBox').innerHTML=
+    '<h2>☁ 账号同步与学习记录 <button class="btn ghost sm" style="margin-left:auto" onclick="closeSyncModal()">✕ 关闭</button></h2>'+
+    syncStatusHTML()+
+    '<div class="sync-grid">'+cfgHTML+authHTML+'</div>'+jsonHTML+
+    (SYNC_UI.msg?'<div class="sync-msg '+(SYNC_UI.msgType||'')+'">'+esc(SYNC_UI.msg)+'</div>':'')+
+    (SYNC.lastErr?'<div class="muted" style="margin-top:8px">最近一次同步异常：'+esc(SYNC.lastErr)+'（本机记录完整保留）</div>':'');
+}
+function saveSyncCfgFromUI(){
+  collectSyncInputs();
+  const c=setSyncCfg(SYNC_UI.url,SYNC_UI.anonKey);
+  SYNC_UI.msg=(c.url&&c.anonKey)?'✅ Supabase 配置已保存到本机':'⚠️ 请填写完整的项目 URL 与 anon key';
+  SYNC_UI.msgType=(c.url&&c.anonKey)?'ok':'warn';
+  renderSyncModal();
+}
+async function syncLoginSubmit(){
+  collectSyncInputs();
+  const c=setSyncCfg(SYNC_UI.url,SYNC_UI.anonKey);
+  SYNC_UI.url=c.url; SYNC_UI.anonKey=c.anonKey;
+  SYNC_UI.msg='正在连接并合并学习记录…'; SYNC_UI.msgType='';
+  renderSyncModal();
+  try{
+    const r=await syncLogin(SYNC_UI.email,SYNC_UI.password,SYNC_UI.mode==='register');
+    SYNC_UI.password='';
+    const pw=document.getElementById('syncPassword'); if(pw) pw.value='';
+    SYNC_UI.msg=r.ok?('✅ 登录并同步成功：合并 '+r.added+' 条记录'):('⚠️ 已登录，但同步暂未成功：'+r.reason+'（本机记录已保留，联网后会自动补同步）');
+    SYNC_UI.msgType=r.ok?'ok':'warn';
+  }catch(e){ SYNC_UI.msg='❌ '+(e.message||String(e)); SYNC_UI.msgType='err'; }
+  renderSyncModal();
+}
+async function syncNowBtn(){
+  SYNC_UI.msg='正在按 updated_at 合并本机与云端记录…'; SYNC_UI.msgType='';
+  renderSyncModal();
+  const r=await syncNow({force:true});
+  SYNC_UI.msg=r.ok?('✅ 同步完成：'+(r.changed?'已合并并更新云端':'本机与云端一致')+'（新增 '+r.added+' 条）'):('⚠️ '+r.reason+'；本机记录完整保留');
+  SYNC_UI.msgType=r.ok?'ok':'warn';
+  renderSyncModal();
+}
+window.addEventListener('online',()=>{ updateSyncBadge(); if(syncConfigured()&&syncLoggedIn()) syncNow(); });
+window.addEventListener('offline',()=>{ SYNC.pending=true; updateSyncBadge(); });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&SYNC.pending&&syncConfigured()&&syncLoggedIn()&&navigator.onLine) syncNow(); });
 let theme='light', fs=15;
 try{ theme=localStorage.getItem('rk_bank_theme')||'light'; fs=Number(localStorage.getItem('rk_bank_fs')||15)||15; }catch(e){}
 function applyTheme(){ document.documentElement.dataset.theme=theme; $('#themeBtn').textContent=theme==='dark'?'☀️':'🌙'; }
@@ -1520,13 +1931,14 @@ function renderHistory(){
   });
   let h='<div class="card"><h2>📝 主观题作答历史 <span class="muted">案例分析 / 论文 · 多次作答逐次留档</span></h2>'+
     '<div class="stats">'+stat(total,'累计作答次数')+stat(all.length,'涉及题目')+stat(caseCnt,'案例作答')+stat(essayCnt,'论文作答')+'</div>'+
-    '<div class="notice">每次在练习页点「💾 保存作答」、查看参考答案或模拟考交卷时，案例/论文作答都会追加一条历史记录（不会覆盖旧答案）。记录默认存于本机浏览器，可导出为 JSON 文件备份；Chrome / Edge 桌面版可绑定本地 JSON 文件实现自动写入。</div>'+
+    '<div class="notice">每次在练习页点「💾 保存作答」、查看参考答案或模拟考交卷时，案例/论文作答都会追加一条历史记录（不会覆盖旧答案）。断网时读写全走本机；登录 Supabase 账号后跨设备按 <b>updated_at</b> 合并同步，也可随时导出/导入 JSON 文件兜底。</div>'+
     '<div class="hist-bar">'+
-      (window.showSaveFilePicker?'<button class="btn" onclick="bindHistoryFile()">🔗 '+(HIST_FILE?'重新绑定':'绑定本地')+' JSON 文件（自动保存）</button>':'')+
+      '<button class="btn" onclick="openSyncModal()">☁ 账号同步 / 配置</button>'+
+      (window.showSaveFilePicker?'<button class="btn ghost" onclick="bindHistoryFile()">🔗 '+(HIST_FILE?'重新绑定':'绑定本地')+' JSON 文件（自动保存）</button>':'')+
       '<button class="btn ghost" onclick="downloadHistoryJSON()">⬇ 导出 JSON 文件</button>'+
       '<button class="btn ghost" onclick="document.getElementById(\'histImportInput\').click()">⬆ 导入 JSON 文件</button>'+
       '<input type="file" id="histImportInput" accept=".json,application/json" style="display:none" onchange="importHistoryJSON(this.files[0]);this.value=\'\'">'+
-      (total?'<button class="btn ghost" onclick="if(confirm(\'确定清空全部主观题作答历史？建议先导出 JSON 备份。\')){ST.subjHistory={};HIST_DIRTY=true;save();render();}">🗑 清空历史</button>':'')+
+      (total?'<button class="btn ghost" onclick="if(confirm(\'确定清空全部主观题作答历史？建议先导出 JSON 备份。\')){ST.subjHistory={};ST.clearedAt=Date.now();HIST_DIRTY=true;save();render();}">🗑 清空历史</button>':'')+
       '<span class="muted" id="histFileStatus">'+(HIST_FILE?'✅ 已绑定 '+HIST_FILE.name:'尚未绑定本地文件')+'</span>'+
     '</div>'+
     '<div class="hist-bar" style="margin-bottom:0">'+
@@ -1794,8 +2206,9 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'&&view==='exam'&&exam&&!exam.submitted&&exam.idx>0){ exam.idx--; render(); }
   if(e.key==='ArrowRight'&&view==='exam'&&exam&&!exam.submitted&&exam.idx<exam.ids.length-1){ exam.idx++; render(); }
 });
-applyTheme(); applyFs(); render();
+applyTheme(); applyFs(); render(); updateSyncBadge();
 updateExamCountdown(); setInterval(updateExamCountdown,60000);
+if(syncConfigured()&&syncLoggedIn()&&navigator.onLine) setTimeout(()=>syncNow(),1200);
 </script>
 </body>
 </html>
@@ -1912,6 +2325,11 @@ def build_web(data, app_js):
     (assets / "materials.json").write_text(mat_s, encoding="utf-8")
     m = re.search(r'<script id="app-js">(.*?)</script>', HTML, re.S)
     shell = HTML.replace("__DATA__", "").replace(m.group(0), WEB_LOADER.replace("__VER__", ver))
+    # 若部署方在本地放置了 assets/sync-config.js（不入仓库），仅在拆包版内联预置 Supabase 公开配置
+    cfg_file = assets / "sync-config.js"
+    if cfg_file.exists():
+        cfg_js = cfg_file.read_text(encoding="utf-8")
+        shell = shell.replace("</head>", "<script>\n" + cfg_js + "\n</script>\n</head>", 1)
     (ROOT / "index.html").write_text(shell, encoding="utf-8")
     WEB_DIR.mkdir(parents=True, exist_ok=True)
     (WEB_DIR / "index.html").write_text(shell, encoding="utf-8")
